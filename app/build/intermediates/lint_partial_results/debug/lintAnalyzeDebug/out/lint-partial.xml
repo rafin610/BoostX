@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 9.5.3" type="partial_results">
+    <map id="NotificationPermission">
+        <entry
+            name="source"
+            boolean="true"/>
+    </map>
+    <map id="UnsafeImplicitIntentLaunch">
+            <map id="actionsSent">
+                    <map id="android.intent.action.VIEW (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/shizuku/AndroidShizukuMemoryGateway.kt"
+                            line="105"
+                            column="26"
+                            startOffset="3763"
+                            endLine="108"
+                            endColumn="10"
+                            endOffset="3900"/>
+                        <location id="1"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/shizuku/AndroidShizukuMemoryGateway.kt"
+                            line="114"
+                            column="25"
+                            startOffset="4104"
+                            endLine="117"
+                            endColumn="10"
+                            endOffset="4215"/>
+                    </map>
+                    <map id="android.os.storage.action.CLEAR_APP_CACHE (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/ToolsSystemSource.kt"
+                            line="108"
+                            column="22"
+                            startOffset="4345"
+                            endLine="108"
+                            endColumn="67"
+                            endOffset="4390"/>
+                    </map>
+                    <map id="android.settings.APPLICATION_DETAILS_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/ToolsSystemSource.kt"
+                            line="128"
+                            column="29"
+                            startOffset="5099"
+                            endLine="128"
+                            endColumn="93"
+                            endOffset="5163"/>
+                        <location id="1"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/util/PermissionUtils.kt"
+                            line="120"
+                            column="52"
+                            startOffset="4434"
+                            endLine="123"
+                            endColumn="14"
+                            endOffset="4545"/>
+                        <location id="2"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/util/PermissionUtils.kt"
+                            line="134"
+                            column="21"
+                            startOffset="4829"
+                            endLine="134"
+                            endColumn="85"
+                            endOffset="4893"/>
+                    </map>
+                    <map id="android.settings.APPLICATION_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/ToolsSystemSource.kt"
+                            line="191"
+                            column="21"
+                            startOffset="7689"
+                            endLine="191"
+                            endColumn="65"
+                            endOffset="7733"/>
+                    </map>
+                    <map id="android.settings.APP_NOTIFICATION_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/util/PermissionUtils.kt"
+                            line="117"
+                            column="47"
+                            startOffset="4237"
+                            endLine="117"
+                            endColumn="96"
+                            endOffset="4286"/>
+                    </map>
+                    <map id="android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/util/PermissionUtils.kt"
+                            line="112"
+                            column="44"
+                            startOffset="3979"
+                            endLine="112"
+                            endColumn="103"
+                            endOffset="4038"/>
+                    </map>
+                    <map id="android.settings.USAGE_ACCESS_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/util/PermissionUtils.kt"
+                            line="111"
+                            column="46"
+                            startOffset="3890"
+                            endLine="111"
+                            endColumn="91"
+                            endOffset="3935"/>
+                    </map>
+                    <map id="android.settings.action.MANAGE_OVERLAY_PERMISSION (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/util/PermissionUtils.kt"
+                            line="107"
+                            column="41"
+                            startOffset="3736"
+                            endLine="110"
+                            endColumn="14"
+                            endOffset="3844"/>
+                    </map>
+                    <map id="android.settings.action.MANAGE_WRITE_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/util/PermissionUtils.kt"
+                            line="113"
+                            column="48"
+                            startOffset="4086"
+                            endLine="116"
+                            endColumn="14"
+                            endOffset="4190"/>
+                    </map>
+            </map>
+    </map>
+    <map id="UnsafeIntentLaunch">
+            <map id="unprotected">
+                <entry
+                    name="com.boostx.app.MainActivity"
+                    boolean="true"/>
+            </map>
+    </map>
+    <map id="UnusedResources">
+        <location id="R.color.boostx_accent"
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/colors.xml"
+            line="5"
+            column="12"
+            startOffset="164"
+            endLine="5"
+            endColumn="32"
+            endOffset="184"/>
+        <location id="R.color.boostx_surface1"
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/colors.xml"
+            line="4"
+            column="12"
+            startOffset="114"
+            endLine="4"
+            endColumn="34"
+            endOffset="136"/>
+        <entry
+            name="model"
+            string="color[boostx_background(U),boostx_surface1(D),boostx_accent(D)],drawable[ic_boostx_bolt(U),ic_launcher_background(U),ic_launcher_background_1(R),ic_launcher_foreground(U),ic_launcher_foreground_1(R)],font[plus_jakarta_sans_bold(U),plus_jakarta_sans_medium(U),plus_jakarta_sans_regular(U),plus_jakarta_sans_semibold(U)],mipmap[ic_launcher(U),ic_launcher_round(U)],string[app_name(U),status_ready(U),honesty_note(U),nav_library(U),nav_profiles(U),nav_stats(U),nav_tools(U),action_dismiss_sheet(U),action_boost_and_play(U),action_launch_game(U),action_save_profile(U),action_reset(U),action_save(U),action_discard(U),action_keep_editing(U),action_turn_on_in_settings(U),action_stop_session(U),cd_boost_and_play_game(U),boost_applying_profile(U),boost_preparing(U),boost_cancel_hint(U),stat_memory(U),stat_battery(U),stat_ping(U),library_continue_playing(U),library_your_games(U),library_games_installed_count(U),library_games_found_count(U),library_search_placeholder(U),library_empty_search(U),library_empty_message(U),library_single_game_note(U),library_scan_games(U),library_scanning(U),library_scan_none(U),library_scan_one(U),library_scan_many(U),library_add_from_installed(U),library_installed_apps_title(U),library_installed_apps_subtitle(U),library_installed_apps_search(U),library_installed_apps_empty(U),profiles_add_game(U),profiles_add_sheet_title(U),profiles_add_sheet_subtitle(U),profiles_group_during_play(U),profiles_group_screen(U),profiles_group_protection(U),profiles_group_connection(U),profile_dnd_title(U),profile_dnd_desc(U),profile_memory_title(U),profile_memory_desc(U),profile_overlay_title(U),profile_overlay_desc(U),profile_keep_awake_title(U),profile_keep_awake_desc(U),profile_brightness_title(U),profile_brightness_desc(U),profile_brightness_label(U),profile_rotation_label(U),profile_overheat_title(U),profile_overheat_desc(U),profile_overheat_threshold(U),profile_low_battery_title(U),profile_low_battery_desc(U),profile_low_battery_threshold(U),profile_ping_title(U),profile_ping_desc(U),profile_ping_not_tested(U),profile_ping_test_now(U),profiles_unsaved_title(U),profiles_unsaved_body(U),stats_sessions(U),stats_avg_temp(U),stats_avg_freed(U),stats_play_time_week(U),stats_by_game(U),stats_empty_message(U),tools_network_check(U),tools_live_ping(U),tools_live_jitter(U),tools_capture_shortcuts(U),tools_screenshot(U),tools_record_screen(U),tools_stop_recording(U),tools_game_mode(U),tools_open_game_settings(U),tools_storage_by_game(U),tools_clear_cache(U),tools_storage_settings(U),tools_usage_access_prompt(U),tools_no_games_yet(U),tools_permissions_setup(U),tools_permissions_status(U),tools_permissions_desc(U),tools_review_permissions(U),tools_replay_intro(U),onboarding_skip(U),onboarding_back(U),onboarding_next(U),onboarding_continue(U),onboarding_allow(U),onboarding_allowed(U),onboarding_permissions_title(U),onboarding_permissions_subtitle(U),keep_running_title(U),keep_running_subtitle(U),keep_running_search_placeholder(U),keep_running_empty_search(U),keep_running_empty_apps(U),memory_title(U),memory_tools_title(U),memory_tools_desc(U),memory_clean_now(U),memory_cleaning_progress(U),memory_cleaning_detail(U),memory_apps_reopen_note(U),memory_strong_warning(U),memory_usage_access_notice(U),memory_recent_cleanups(U),memory_recent_cleanups_empty(U),memory_session_timeline(U),memory_session_timeline_empty(U),memory_top_users(U),memory_shizuku_label(U),memory_shizuku_locked(U),memory_shizuku_setup_cta(U),memory_shizuku_step_install(U),memory_shizuku_step_start(U),memory_shizuku_step_allow(U)],style[Theme_BoostX(U),Theme_BoostX_Translucent(U),Base_Theme_BoostX(U)];4^5,6^7,c^4^6^3,d^4^6^3,91^93,93^0;;;"/>
+    </map>
+
+</incidents>

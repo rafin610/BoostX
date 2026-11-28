@@ -1,0 +1,4 @@
+#Sat Nov 28 11:28:28 BDT 2026
+base.0=/media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/dex/sideload/minifySideloadWithR8/classes.dex
+renamed.0=classes.dex
+path.0=classes.dex

@@ -1,0 +1,10 @@
+-keep class androidx.core.app.CoreComponentFactory { <init>(); }
+-keep class androidx.profileinstaller.ProfileInstallReceiver { <init>(); }
+-keep class androidx.room.MultiInstanceInvalidationService { <init>(); }
+-keep class androidx.startup.InitializationProvider { <init>(); }
+-keep class com.boostx.app.BoostXApp { <init>(); }
+-keep class com.boostx.app.MainActivity { <init>(); }
+-keep class com.boostx.app.service.CaptureShortcutActivity { <init>(); }
+-keep class com.boostx.app.service.ScreenCaptureService { <init>(); }
+-keep class com.boostx.app.service.SessionMonitorService { <init>(); }
+-keep class rikka.shizuku.ShizukuProvider { <init>(); }

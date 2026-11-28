@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.boostx.app.data.repository.MemoryRepositoryImplTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:52.234Z" hostname="pop-os" time="0.302">
+  <properties/>
+  <testcase name="sampling_doesNotPollWhenNothingIsVisibleOrActive" classname="com.boostx.app.data.repository.MemoryRepositoryImplTest" time="0.214"/>
+  <testcase name="seedKeepListIfNeeded_seedsOnlyOnceEvenIfUserClearsAppsLater" classname="com.boostx.app.data.repository.MemoryRepositoryImplTest" time="0.024"/>
+  <testcase name="recordCleanupRun_persistsAndReadsNegativeOrZeroFreedMb" classname="com.boostx.app.data.repository.MemoryRepositoryImplTest" time="0.006"/>
+  <testcase name="readSnapshot_exposesFallbackValuesWhenProcMemInfoUnavailable" classname="com.boostx.app.data.repository.MemoryRepositoryImplTest" time="0.004"/>
+  <testcase name="onTrimMemory_criticalPressureStopsUiPollingUntilForegrounded" classname="com.boostx.app.data.repository.MemoryRepositoryImplTest" time="0.019"/>
+  <testcase name="sampling_pollsEvery2SecondsWhileObserverActiveAndStopsOnCancel" classname="com.boostx.app.data.repository.MemoryRepositoryImplTest" time="0.007"/>
+  <testcase name="saveSessionMemorySamples_downsamplesOver360PointsAndReplacesPriorSessionRows" classname="com.boostx.app.data.repository.MemoryRepositoryImplTest" time="0.012"/>
+  <testcase name="sampling_sharesSinglePollerAcrossMultipleActiveSources" classname="com.boostx.app.data.repository.MemoryRepositoryImplTest" time="0.006"/>
+  <testcase name="onTrimMemory_stopsUiOnlyPollingOnUiHiddenWhilePreservingOverlay" classname="com.boostx.app.data.repository.MemoryRepositoryImplTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

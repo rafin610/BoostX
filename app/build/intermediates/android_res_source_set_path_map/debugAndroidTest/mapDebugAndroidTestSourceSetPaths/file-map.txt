@@ -1,0 +1,5 @@
+com.boostx.app.test.app-updated_navigation_xml-0 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/generated/updated_navigation_xml/debugAndroidTest
+com.boostx.app.test.app-packageDebugAndroidTestResources-1 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/incremental/debugAndroidTest/packageDebugAndroidTestResources/merged.dir
+com.boostx.app.test.app-packageDebugAndroidTestResources-2 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/incremental/debugAndroidTest/packageDebugAndroidTestResources/stripped.dir
+com.boostx.app.test.app-debugAndroidTest-3 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources
+gradleHome-0 /home/ahmedrafin/.gradle

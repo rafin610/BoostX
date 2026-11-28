@@ -1,0 +1,329 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.boostx.app"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="26"
+8-->INJECTED
+9        android:targetSdkVersion="36" />
+9-->INJECTED
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:5:5-67
+11-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:5:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:6:5-79
+12-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:6:22-76
+13    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+13-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:7:5-84
+13-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:7:22-81
+14    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+14-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:8:5-85
+14-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:8:22-82
+15    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+15-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:9:5-78
+15-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:9:22-75
+16    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+16-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:10:5-12:47
+16-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:11:9-57
+17    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+17-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:13:5-15:47
+17-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:14:9-62
+18    <uses-permission android:name="android.permission.WAKE_LOCK" />
+18-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:16:5-68
+18-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:16:22-65
+19    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+19-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:17:5-77
+19-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:17:22-74
+20    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+20-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:18:5-89
+20-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:18:22-86
+21    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+21-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:19:5-94
+21-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:19:22-91
+22    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+22-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:20:5-77
+22-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:20:22-74
+23
+24    <queries>
+24-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:22:5-45:15
+25        <intent>
+25-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:23:9-26:18
+26            <action android:name="android.intent.action.MAIN" />
+26-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:24:13-65
+26-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:24:21-62
+27
+28            <category android:name="android.intent.category.LAUNCHER" />
+28-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:25:13-73
+28-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:25:23-70
+29        </intent>
+30        <intent>
+30-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:27:9-30:18
+31            <action android:name="android.intent.action.MAIN" />
+31-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:24:13-65
+31-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:24:21-62
+32
+33            <category android:name="android.intent.category.HOME" />
+33-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:29:13-69
+33-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:29:23-66
+34        </intent>
+35        <intent>
+35-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:31:9-33:18
+36            <action android:name="android.intent.action.DIAL" />
+36-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:32:13-65
+36-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:32:21-62
+37        </intent>
+38        <intent>
+38-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:34:9-37:18
+39            <action android:name="android.intent.action.SENDTO" />
+39-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:35:13-67
+39-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:35:21-64
+40
+41            <data android:scheme="smsto" />
+41-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:36:13-44
+41-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:36:19-41
+42        </intent>
+43        <intent>
+43-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:38:9-40:18
+44            <action android:name="android.intent.action.SET_ALARM" />
+44-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:39:13-70
+44-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:39:21-67
+45        </intent>
+46        <intent>
+46-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:41:9-43:18
+47            <action android:name="android.intent.action.SHOW_ALARMS" />
+47-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:42:13-72
+47-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:42:21-69
+48        </intent>
+49
+50        <package android:name="moe.shizuku.privileged.api" />
+50-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:44:9-62
+50-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:44:18-59
+51    </queries>
+52
+53    <permission
+53-->[androidx.core:core:1.19.1] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/aceed88c8c345d7f5323570da8ae32b3/transformed/core-1.19.1/AndroidManifest.xml:22:5-24:47
+54        android:name="com.boostx.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+54-->[androidx.core:core:1.19.1] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/aceed88c8c345d7f5323570da8ae32b3/transformed/core-1.19.1/AndroidManifest.xml:23:9-81
+55        android:protectionLevel="signature" />
+55-->[androidx.core:core:1.19.1] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/aceed88c8c345d7f5323570da8ae32b3/transformed/core-1.19.1/AndroidManifest.xml:24:9-44
+56
+57    <uses-permission android:name="com.boostx.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+57-->[androidx.core:core:1.19.1] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/aceed88c8c345d7f5323570da8ae32b3/transformed/core-1.19.1/AndroidManifest.xml:26:5-97
+57-->[androidx.core:core:1.19.1] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/aceed88c8c345d7f5323570da8ae32b3/transformed/core-1.19.1/AndroidManifest.xml:26:22-94
+58    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+58-->[dev.rikka.shizuku:provider:13.1.5] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/10421721ac7ce636de3ca04a228163ea/transformed/provider-13.1.5/AndroidManifest.xml:8:5-78
+58-->[dev.rikka.shizuku:provider:13.1.5] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/10421721ac7ce636de3ca04a228163ea/transformed/provider-13.1.5/AndroidManifest.xml:8:22-75
+59
+60    <application
+60-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:47:5-96:19
+61        android:name="com.boostx.app.BoostXApp"
+61-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:48:9-34
+62        android:allowBackup="false"
+62-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:49:9-36
+63        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+63-->[androidx.core:core:1.19.1] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/aceed88c8c345d7f5323570da8ae32b3/transformed/core-1.19.1/AndroidManifest.xml:28:18-86
+64        android:debuggable="true"
+65        android:enableOnBackInvokedCallback="true"
+65-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:50:9-51
+66        android:extractNativeLibs="false"
+66-->INJECTED
+67        android:icon="@mipmap/ic_launcher"
+67-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:51:9-43
+68        android:label="@string/app_name"
+68-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:52:9-41
+69        android:roundIcon="@mipmap/ic_launcher_round"
+69-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:53:9-54
+70        android:supportsRtl="true"
+70-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:54:9-35
+71        android:theme="@style/Theme.BoostX" >
+71-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:55:9-44
+72        <activity
+72-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:57:9-65:20
+73            android:name="com.boostx.app.MainActivity"
+73-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:58:13-41
+74            android:exported="true"
+74-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:59:13-36
+75            android:windowSoftInputMode="adjustResize" >
+75-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:60:13-55
+76            <intent-filter>
+76-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:61:13-64:29
+77                <action android:name="android.intent.action.MAIN" />
+77-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:24:13-65
+77-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:24:21-62
+78
+79                <category android:name="android.intent.category.LAUNCHER" />
+79-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:25:13-73
+79-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:25:23-70
+80            </intent-filter>
+81        </activity>
+82        <activity
+82-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:67:9-73:63
+83            android:name="com.boostx.app.service.CaptureShortcutActivity"
+83-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:68:13-60
+84            android:excludeFromRecents="true"
+84-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:69:13-46
+85            android:exported="false"
+85-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:70:13-37
+86            android:launchMode="singleTop"
+86-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:71:13-43
+87            android:taskAffinity=""
+87-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:72:13-36
+88            android:theme="@style/Theme.BoostX.Translucent" />
+88-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:73:13-60
+89
+90        <service
+90-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:75:9-82:19
+91            android:name="com.boostx.app.service.SessionMonitorService"
+91-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:76:13-58
+92            android:exported="false"
+92-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:77:13-37
+93            android:foregroundServiceType="specialUse" >
+93-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:78:13-55
+94            <property
+94-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:79:13-81:139
+95                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+95-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:80:17-76
+96                android:value="Monitors foreground game session exit, thermal/battery thresholds, and optional floating stats overlay." />
+96-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:81:17-136
+97        </service>
+98        <service
+98-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:84:9-87:63
+99            android:name="com.boostx.app.service.ScreenCaptureService"
+99-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:85:13-57
+100            android:exported="false"
+100-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:86:13-37
+101            android:foregroundServiceType="mediaProjection" />
+101-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:87:13-60
+102
+103        <provider
+103-->INJECTED
+104            android:name="rikka.shizuku.ShizukuProvider"
+104-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:90:13-57
+105            android:authorities="com.boostx.app.shizuku"
+105-->INJECTED
+106            android:enabled="true"
+106-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:92:13-35
+107            android:exported="true"
+107-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:93:13-36
+108            android:multiprocess="false"
+108-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:94:13-41
+109            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+109-->/media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/AndroidManifest.xml:95:13-79
+110
+111        <activity
+111-->[androidx.compose.ui:ui-tooling-android:1.13.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/1e96f3a67340cb971f4e6b232a10372c/transformed/ui-tooling/AndroidManifest.xml:23:9-25:39
+112            android:name="androidx.compose.ui.tooling.PreviewActivity"
+112-->[androidx.compose.ui:ui-tooling-android:1.13.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/1e96f3a67340cb971f4e6b232a10372c/transformed/ui-tooling/AndroidManifest.xml:24:13-71
+113            android:exported="true" />
+113-->[androidx.compose.ui:ui-tooling-android:1.13.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/1e96f3a67340cb971f4e6b232a10372c/transformed/ui-tooling/AndroidManifest.xml:25:13-36
+114
+115        <provider
+115-->[androidx.emoji2:emoji2:1.7.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/ca9106a9fa901c01d54635b588465dc3/transformed/emoji2-1.7.0/AndroidManifest.xml:24:9-32:20
+116            android:name="androidx.startup.InitializationProvider"
+116-->[androidx.emoji2:emoji2:1.7.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/ca9106a9fa901c01d54635b588465dc3/transformed/emoji2-1.7.0/AndroidManifest.xml:25:13-67
+117            android:authorities="com.boostx.app.androidx-startup"
+117-->[androidx.emoji2:emoji2:1.7.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/ca9106a9fa901c01d54635b588465dc3/transformed/emoji2-1.7.0/AndroidManifest.xml:26:13-68
+118            android:exported="false" >
+118-->[androidx.emoji2:emoji2:1.7.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/ca9106a9fa901c01d54635b588465dc3/transformed/emoji2-1.7.0/AndroidManifest.xml:27:13-37
+119            <meta-data
+119-->[androidx.emoji2:emoji2:1.7.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/ca9106a9fa901c01d54635b588465dc3/transformed/emoji2-1.7.0/AndroidManifest.xml:29:13-31:52
+120                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+120-->[androidx.emoji2:emoji2:1.7.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/ca9106a9fa901c01d54635b588465dc3/transformed/emoji2-1.7.0/AndroidManifest.xml:30:17-75
+121                android:value="androidx.startup" />
+121-->[androidx.emoji2:emoji2:1.7.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/ca9106a9fa901c01d54635b588465dc3/transformed/emoji2-1.7.0/AndroidManifest.xml:31:17-49
+122            <meta-data
+122-->[androidx.lifecycle:lifecycle-process:2.11.1] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/993891191f9d19df3aed34da875ffb52/transformed/lifecycle-process-2.11.1/AndroidManifest.xml:29:13-31:52
+123                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+123-->[androidx.lifecycle:lifecycle-process:2.11.1] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/993891191f9d19df3aed34da875ffb52/transformed/lifecycle-process-2.11.1/AndroidManifest.xml:30:17-78
+124                android:value="androidx.startup" />
+124-->[androidx.lifecycle:lifecycle-process:2.11.1] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/993891191f9d19df3aed34da875ffb52/transformed/lifecycle-process-2.11.1/AndroidManifest.xml:31:17-49
+125            <meta-data
+125-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+126                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+126-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+127                android:value="androidx.startup" />
+127-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+128        </provider>
+129
+130        <uses-library
+130-->[androidx.window:window:1.5.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/367ad553330a6f865126d674cb5decf3/transformed/window-1.5.0/AndroidManifest.xml:23:9-25:40
+131            android:name="androidx.window.extensions"
+131-->[androidx.window:window:1.5.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/367ad553330a6f865126d674cb5decf3/transformed/window-1.5.0/AndroidManifest.xml:24:13-54
+132            android:required="false" />
+132-->[androidx.window:window:1.5.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/367ad553330a6f865126d674cb5decf3/transformed/window-1.5.0/AndroidManifest.xml:25:13-37
+133        <uses-library
+133-->[androidx.window:window:1.5.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/367ad553330a6f865126d674cb5decf3/transformed/window-1.5.0/AndroidManifest.xml:26:9-28:40
+134            android:name="androidx.window.sidecar"
+134-->[androidx.window:window:1.5.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/367ad553330a6f865126d674cb5decf3/transformed/window-1.5.0/AndroidManifest.xml:27:13-51
+135            android:required="false" />
+135-->[androidx.window:window:1.5.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/367ad553330a6f865126d674cb5decf3/transformed/window-1.5.0/AndroidManifest.xml:28:13-37
+136
+137        <activity
+137-->[androidx.compose.ui:ui-test-manifest:1.13.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/f687fd55954d5cfb4417168dd5616a95/transformed/ui-test-manifest-1.13.0/AndroidManifest.xml:23:9-26:79
+138            android:name="androidx.activity.ComponentActivity"
+138-->[androidx.compose.ui:ui-test-manifest:1.13.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/f687fd55954d5cfb4417168dd5616a95/transformed/ui-test-manifest-1.13.0/AndroidManifest.xml:24:13-63
+139            android:exported="true"
+139-->[androidx.compose.ui:ui-test-manifest:1.13.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/f687fd55954d5cfb4417168dd5616a95/transformed/ui-test-manifest-1.13.0/AndroidManifest.xml:25:13-36
+140            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+140-->[androidx.compose.ui:ui-test-manifest:1.13.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/f687fd55954d5cfb4417168dd5616a95/transformed/ui-test-manifest-1.13.0/AndroidManifest.xml:26:13-76
+141
+142        <service
+142-->[androidx.room:room-runtime-android:2.8.5] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/f37ecdb9539ae332054eed9e1e94db11/transformed/room-runtime/AndroidManifest.xml:24:9-28:63
+143            android:name="androidx.room.MultiInstanceInvalidationService"
+143-->[androidx.room:room-runtime-android:2.8.5] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/f37ecdb9539ae332054eed9e1e94db11/transformed/room-runtime/AndroidManifest.xml:25:13-74
+144            android:directBootAware="true"
+144-->[androidx.room:room-runtime-android:2.8.5] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/f37ecdb9539ae332054eed9e1e94db11/transformed/room-runtime/AndroidManifest.xml:26:13-43
+145            android:exported="false" />
+145-->[androidx.room:room-runtime-android:2.8.5] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/f37ecdb9539ae332054eed9e1e94db11/transformed/room-runtime/AndroidManifest.xml:27:13-37
+146
+147        <receiver
+147-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+148            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+148-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+149            android:directBootAware="false"
+149-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+150            android:enabled="true"
+150-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+151            android:exported="true"
+151-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+152            android:permission="android.permission.DUMP" >
+152-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+153            <intent-filter>
+153-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+154                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+154-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+154-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+155            </intent-filter>
+156            <intent-filter>
+156-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+157                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+157-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+157-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+158            </intent-filter>
+159            <intent-filter>
+159-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+160                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+160-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+160-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+161            </intent-filter>
+162            <intent-filter>
+162-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+163                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+163-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+163-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/2bd36e3ab01263a2977738cbc3576a33/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+164            </intent-filter>
+165        </receiver>
+166
+167        <meta-data
+167-->[dev.rikka.shizuku:provider:13.1.5] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/10421721ac7ce636de3ca04a228163ea/transformed/provider-13.1.5/AndroidManifest.xml:11:9-13:36
+168            android:name="moe.shizuku.client.V3_SUPPORT"
+168-->[dev.rikka.shizuku:provider:13.1.5] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/10421721ac7ce636de3ca04a228163ea/transformed/provider-13.1.5/AndroidManifest.xml:12:13-57
+169            android:value="true" />
+169-->[dev.rikka.shizuku:provider:13.1.5] /home/ahmedrafin/.gradle/caches/9.8.2/transforms/10421721ac7ce636de3ca04a228163ea/transformed/provider-13.1.5/AndroidManifest.xml:13:13-33
+170    </application>
+171
+172</manifest>

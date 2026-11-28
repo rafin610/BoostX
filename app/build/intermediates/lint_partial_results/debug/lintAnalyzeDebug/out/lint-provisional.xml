@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 9.5.3" type="conditional_incidents">
+
+    <incident
+        id="NotificationPermission"
+        severity="error"
+        message="When targeting Android 13 or higher, posting a permission requires holding the `POST_NOTIFICATIONS` permission">
+        <fix-data missing="android.permission.POST_NOTIFICATIONS"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/service/BoostNotificationHelper.kt"
+            line="174"
+            column="13"
+            startOffset="6347"
+            endLine="174"
+            endColumn="89"
+            endOffset="6423"/>
+    </incident>
+
+    <incident
+        id="UnusedAttribute"
+        severity="warning"
+        message="">
+        <fix-data minSdk="26-∞" requiresApi="33-∞"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*manifest*0}"
+            line="50"
+            column="9"
+            startOffset="2202"
+            endLine="50"
+            endColumn="51"
+            endOffset="2244"/>
+        <map>
+            <entry
+                name="message"
+                string="Attribute `enableOnBackInvokedCallback` is only used in API level 33 and higher (current min is %1$s)"/>
+            <api-levels id="minSdk"
+                value="26-∞"/>
+            <api-levels id="requiresApi"
+                value="33-∞"/>
+        </map>
+    </incident>
+
+    <incident
+        id="QueryPermissionsNeeded"
+        severity="warning"
+        message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/AndroidMemoryCleanupGateway.kt"
+            line="271"
+            column="20"
+            startOffset="10866"
+            endLine="271"
+            endColumn="41"
+            endOffset="10887"/>
+        <map>
+            <entry
+                name="queryAll"
+                boolean="false"/>
+        </map>
+    </incident>
+
+    <incident
+        id="QueryPermissionsNeeded"
+        severity="warning"
+        message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/AndroidMemoryCleanupGateway.kt"
+            line="274"
+            column="20"
+            startOffset="11017"
+            endLine="274"
+            endColumn="41"
+            endOffset="11038"/>
+        <map>
+            <entry
+                name="queryAll"
+                boolean="false"/>
+        </map>
+    </incident>
+
+    <incident
+        id="QueryPermissionsNeeded"
+        severity="warning"
+        message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/GameScannerSource.kt"
+            line="27"
+            column="20"
+            startOffset="951"
+            endLine="27"
+            endColumn="41"
+            endOffset="972"/>
+        <map>
+            <entry
+                name="queryAll"
+                boolean="false"/>
+        </map>
+    </incident>
+
+    <incident
+        id="QueryPermissionsNeeded"
+        severity="warning"
+        message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/GameScannerSource.kt"
+            line="33"
+            column="20"
+            startOffset="1169"
+            endLine="33"
+            endColumn="41"
+            endOffset="1190"/>
+        <map>
+            <entry
+                name="queryAll"
+                boolean="false"/>
+        </map>
+    </incident>
+
+    <incident
+        id="QueryPermissionsNeeded"
+        severity="warning"
+        message="As of Android 11, this method no longer returns information about all apps; see https://g.co/dev/packagevisibility for details">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/MemoryInfoSource.kt"
+            line="178"
+            column="20"
+            startOffset="6341"
+            endLine="178"
+            endColumn="44"
+            endOffset="6365"/>
+        <map>
+            <entry
+                name="queryAll"
+                boolean="true"/>
+        </map>
+    </incident>
+
+    <incident
+        id="QueryPermissionsNeeded"
+        severity="warning"
+        message="As of Android 11, this method no longer returns information about all apps; see https://g.co/dev/packagevisibility for details">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/MemoryInfoSource.kt"
+            line="180"
+            column="20"
+            startOffset="6450"
+            endLine="180"
+            endColumn="44"
+            endOffset="6474"/>
+        <map>
+            <entry
+                name="queryAll"
+                boolean="true"/>
+        </map>
+    </incident>
+
+    <incident
+        id="QueryPermissionsNeeded"
+        severity="warning"
+        message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/ToolsSystemSource.kt"
+            line="102"
+            column="23"
+            startOffset="4120"
+            endLine="102"
+            endColumn="38"
+            endOffset="4135"/>
+        <map>
+            <entry
+                name="queryAll"
+                boolean="false"/>
+        </map>
+    </incident>
+
+    <incident
+        id="QueryPermissionsNeeded"
+        severity="warning"
+        message="Consider adding a `&lt;queries>` declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/ToolsSystemSource.kt"
+            line="180"
+            column="27"
+            startOffset="7281"
+            endLine="180"
+            endColumn="42"
+            endOffset="7296"/>
+        <map>
+            <entry
+                name="queryAll"
+                boolean="false"/>
+        </map>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-replace
+            description="Delete @RequiresApi"
+            replacement=""
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/ThermalInfoSource.kt"
+                startOffset="3177"
+                endOffset="3212"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/boostx/app/data/source/ThermalInfoSource.kt"
+            line="88"
+            column="5"
+            startOffset="3177"
+            endLine="88"
+            endColumn="40"
+            endOffset="3212"/>
+        <map>
+            <condition minGE="29-∞"/>
+        </map>
+    </incident>
+
+</incidents>

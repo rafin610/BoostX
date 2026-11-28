@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.boostx.app.ui.screens.stats.StatsViewModelTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:52.978Z" hostname="pop-os" time="0.037">
+  <properties/>
+  <testcase name="uiState_exposesRecentSessionsMemoryFreedAndGroupedMemoryTrends" classname="com.boostx.app.ui.screens.stats.StatsViewModelTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

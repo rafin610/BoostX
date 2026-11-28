@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.boostx.app.data.shizuku.ShizukuCommandValidatorTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:52.538Z" hostname="pop-os" time="0.004">
+  <properties/>
+  <testcase name="validator_allowsValidPackagesAndRejectsShellInjectionPayloads" classname="com.boostx.app.data.shizuku.ShizukuCommandValidatorTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

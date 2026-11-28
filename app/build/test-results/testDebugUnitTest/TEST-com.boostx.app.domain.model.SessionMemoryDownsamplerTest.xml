@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.boostx.app.domain.model.SessionMemoryDownsamplerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:52.579Z" hostname="pop-os" time="0.002">
+  <properties/>
+  <testcase name="downsample_returnsAllPointsSortedWhenUnderOrAtLimit" classname="com.boostx.app.domain.model.SessionMemoryDownsamplerTest" time="0.001"/>
+  <testcase name="downsample_handlesEmptyAndSinglePoint" classname="com.boostx.app.domain.model.SessionMemoryDownsamplerTest" time="0.0"/>
+  <testcase name="downsample_capsAt360PointsAndPreservesEndpointsAndOrder" classname="com.boostx.app.domain.model.SessionMemoryDownsamplerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

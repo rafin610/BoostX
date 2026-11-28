@@ -1,0 +1,16 @@
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.boost.BoostViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.boost.BoostViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.library.LibraryViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.library.LibraryViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.memory.KeepAppsViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.memory.KeepAppsViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.memory.MemoryViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.memory.MemoryViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.onboarding.OnboardingViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.onboarding.OnboardingViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.profiles.ProfilesViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.profiles.ProfilesViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.stats.StatsViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.stats.StatsViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.tools.ToolsViewModel
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.tools.ToolsViewModel

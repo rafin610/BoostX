@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.boostx.app-mergeDebugResources-50:/values-v34/values-v34.xml",
+            "map": [
+                {
+                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/69c4730d46c553112fc12637ac6d8093/transformed/material3/res/values-v34/values-v34.xml",
+                    "from": {
+                        "startLines": "2,47",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,4020",
+                        "endLines": "46,91",
+                        "endColumns": "12,12",
+                        "endOffsets": "4015,8006"
+                    }
+                }
+            ]
+        }
+    ]
+}

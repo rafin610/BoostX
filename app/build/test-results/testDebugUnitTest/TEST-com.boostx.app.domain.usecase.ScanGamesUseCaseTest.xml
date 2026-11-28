@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.boostx.app.domain.usecase.ScanGamesUseCaseTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:52.729Z" hostname="pop-os" time="0.008">
+  <properties/>
+  <testcase name="invoke_returnsZeroAddedWhenNoNewGamesExist" classname="com.boostx.app.domain.usecase.ScanGamesUseCaseTest" time="0.006"/>
+  <testcase name="invoke_addsOnlyNewGamesAndPreservesExistingPlayHistoryAndProfile" classname="com.boostx.app.domain.usecase.ScanGamesUseCaseTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+com.boostx.app-pngs-0 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/generated/res/pngs/debug
+com.boostx.app-updated_navigation_xml-1 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/generated/updated_navigation_xml/debug
+com.boostx.app-packageDebugResources-2 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.boostx.app-packageDebugResources-3 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.boostx.app-debug-4 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/merged_res/debug/mergeDebugResources
+com.boostx.app-debug-5 /media/ahmedrafin/New Volume/planed projects/BoostX/app/src/debug/res
+com.boostx.app-main-6 /media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/res
+gradleHome-0 /home/ahmedrafin/.gradle

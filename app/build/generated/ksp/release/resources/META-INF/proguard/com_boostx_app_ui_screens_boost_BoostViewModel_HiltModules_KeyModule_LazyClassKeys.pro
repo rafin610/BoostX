@@ -1,0 +1,1 @@
+-keep,allowobfuscation,allowshrinking class com.boostx.app.ui.screens.boost.BoostViewModel
