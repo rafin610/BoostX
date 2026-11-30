@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boostx.app.data.analytics.FirebaseAnalyticsTracker
 import com.boostx.app.domain.model.ActiveSessionState
 import com.boostx.app.domain.model.BoostStep
 import com.boostx.app.domain.model.BoostStepStatus
@@ -51,6 +52,7 @@ class BoostViewModel @Inject constructor(
     private val prepareBoostSessionUseCase: PrepareBoostSessionUseCase,
     private val restoreSystemSettingsUseCase: RestoreSystemSettingsUseCase,
     private val activeSessionHolder: ActiveSessionHolder,
+    private val analyticsTracker: FirebaseAnalyticsTracker,
 ) : ViewModel() {
 
     private val _sheetState = MutableStateFlow(BoostSheetUiState())
@@ -61,6 +63,7 @@ class BoostViewModel @Inject constructor(
     private var boostJob: Job? = null
 
     fun startBoost(packageName: String, gameName: String) {
+        analyticsTracker.logBoostStarted(packageName)
         boostJob?.cancel()
         boostJob = viewModelScope.launch {
             val profile = profileRepository.getProfileForGame(packageName)
@@ -145,6 +148,7 @@ class BoostViewModel @Inject constructor(
         ContextCompat.startForegroundService(context, serviceIntent)
 
         val launched = installedAppsRepository.launchApp(state.packageName)
+        analyticsTracker.logGameLaunchResult(state.packageName, launched)
         if (!launched) {
             context.startService(SessionMonitorService.stopIntent(context))
             viewModelScope.launch {

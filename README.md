@@ -112,3 +112,12 @@ Every optional special access permission includes a clear rationale in Onboardin
 - **No forced battery exemption**: Never calls `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. Background memory polling is gated on visible UI / active session lifecycles and suspends cleanly under `onTrimMemory`.
 - **Safe optional privilege boundary (Shizuku)**: Shizuku integration relies strictly on user opt-in, runtime Shizuku permission approval, and narrow AIDL methods using validated package identifiers—with zero shell command construction from unvalidated user text.
 # BoostX
+
+
+## Firebase Analytics and automatic updates
+
+BoostX is connected to the Firebase project `boostx-9ec61` for the Android package `com.boostx.app`. Firebase Analytics automatically reports first opens, active users, retention, device/app versions, and engagement in the Firebase Console. BoostX also sends privacy-safe `boostx_app_initialized`, `boost_started`, and `game_launch` events without account IDs, email addresses, or custom device identifiers.
+
+The app includes Google Play Immediate In-App Updates. When a newer version is published on Google Play with a higher `versionCode`, an installed Play version prompts the user to update when the app resumes. Debug and sideload installs safely skip this Play-only flow.
+
+For local builds, keep the downloaded Firebase file at `app/google-services.json`; it is intentionally ignored by Git. For a Play release, configure the existing release keystore properties (`boostxReleaseStoreFile`, `boostxReleaseStorePassword`, `boostxReleaseKeyAlias`, and `boostxReleaseKeyPassword`) and publish an AAB. Firebase shows users/active users; download and install counts come from Google Play Console, not Firebase Analytics.

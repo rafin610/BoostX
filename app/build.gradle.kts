@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.androidx.room)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -21,18 +22,26 @@ android {
         applicationId = "com.boostx.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val releaseStoreFile = providers.gradleProperty("boostxReleaseStoreFile").orNull
+    val releaseStorePassword = providers.gradleProperty("boostxReleaseStorePassword").orNull
+    val releaseKeyAlias = providers.gradleProperty("boostxReleaseKeyAlias").orNull
+    val releaseKeyPassword = providers.gradleProperty("boostxReleaseKeyPassword").orNull
     signingConfigs {
-        create("release") {
-            storeFile = file(providers.gradleProperty("boostxReleaseStoreFile").get())
-            storePassword = providers.gradleProperty("boostxReleaseStorePassword").get()
-            keyAlias = providers.gradleProperty("boostxReleaseKeyAlias").get()
-            keyPassword = providers.gradleProperty("boostxReleaseKeyPassword").get()
+        if (releaseStoreFile != null && releaseStorePassword != null &&
+            releaseKeyAlias != null && releaseKeyPassword != null
+        ) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
@@ -41,7 +50,7 @@ android {
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -98,6 +107,10 @@ room {
 }
 
 dependencies {
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.play.app.update)
+    implementation(libs.play.app.update.ktx)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
