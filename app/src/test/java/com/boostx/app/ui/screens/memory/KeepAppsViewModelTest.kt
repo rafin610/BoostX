@@ -112,6 +112,34 @@ class KeepAppsViewModelTest {
         }
     }
 
+    @Test
+    fun init_excludesBuiltInProtectedUserAppsSuchAsAccessibilityOrLauncher() {
+        val dispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(dispatcher)
+        try {
+            runTest(dispatcher) {
+                val repo = FakeKeepMemoryRepository()
+                val gateway = FakeGateway(
+                    apps = listOf(
+                        CleanableAppCandidate("com.thirdparty.launcher", "Nova", isSystemApp = false, isLaunchable = true),
+                        CleanableAppCandidate("com.thirdparty.a11y", "AccessHelper", isSystemApp = false, isLaunchable = true),
+                        CleanableAppCandidate("com.example.shop", "ShopApp", isSystemApp = false, isLaunchable = true),
+                    ),
+                    builtInProtected = setOf("com.thirdparty.launcher", "com.thirdparty.a11y"),
+                )
+                val vm = KeepAppsViewModel(repo, gateway, FakeIconLoader())
+                val collectJob = launch { vm.uiState.collect {} }
+
+                advanceUntilIdle()
+
+                assertEquals(listOf("ShopApp"), vm.uiState.value.apps.map { it.name })
+                collectJob.cancel()
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     private class FakeIconLoader : AppIconLoader {
         override fun getCachedIcon(packageName: String): ImageBitmap? = null
         override suspend fun loadIcon(packageName: String): ImageBitmap? = null
@@ -119,9 +147,10 @@ class KeepAppsViewModelTest {
 
     private class FakeGateway(
         private val apps: List<CleanableAppCandidate>,
+        private val builtInProtected: Set<String> = emptySet(),
     ) : MemoryCleanupGateway {
         override suspend fun getLaunchableApps(): List<CleanableAppCandidate> = apps
-        override suspend fun getBuiltInProtectedPackages(): Set<String> = emptySet()
+        override suspend fun getBuiltInProtectedPackages(): Set<String> = builtInProtected
         override suspend fun getForegroundPackage(nowWallMs: Long): String? = null
         override suspend fun getUsageTimestamps(nowWallMs: Long): UsageTimestampsResult =
             UsageTimestampsResult(true, emptyMap())

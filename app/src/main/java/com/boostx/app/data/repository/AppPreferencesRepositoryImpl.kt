@@ -68,4 +68,21 @@ class AppPreferencesRepositoryImpl @Inject constructor(
     override suspend fun setShizukuModeEnabled(enabled: Boolean) {
         dataStore.setShizukuModeEnabled(enabled)
     }
+
+    override fun observeAnalyticsEnabled(): Flow<Boolean> =
+        dataStore.analyticsEnabled
+
+    override suspend fun isAnalyticsEnabled(): Boolean =
+        dataStore.isAnalyticsEnabled()
+
+    override suspend fun setAnalyticsEnabled(enabled: Boolean) {
+        dataStore.setAnalyticsEnabled(enabled)
+    }
+
+    override suspend fun isInitialGamesScanned(): Boolean =
+        dataStore.isInitialGamesScanned()
+
+    override suspend fun setInitialGamesScanned(scanned: Boolean) {
+        dataStore.setInitialGamesScanned(scanned)
+    }
 }

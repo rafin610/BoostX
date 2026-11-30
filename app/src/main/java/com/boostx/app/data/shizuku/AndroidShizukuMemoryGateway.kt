@@ -92,6 +92,11 @@ class AndroidShizukuMemoryGateway @Inject constructor(
         refreshAvailability()
     }
 
+    override fun shouldShowPermissionRationale(): Boolean =
+        runCatching {
+            Shizuku.pingBinder() && !Shizuku.isPreV11() && Shizuku.shouldShowRequestPermissionRationale()
+        }.getOrDefault(false)
+
     override fun openShizukuAppOrStore(): Boolean {
         val pm = context.packageManager
         val launchIntent = pm.getLaunchIntentForPackage(ShizukuProvider.MANAGER_APPLICATION_ID)
@@ -264,6 +269,10 @@ class AndroidShizukuMemoryGateway @Inject constructor(
             } else {
                 ShizukuAvailability.NOT_INSTALLED
             }
+        }
+        val isLegacyPreV11 = runCatching { Shizuku.isPreV11() }.getOrDefault(false)
+        if (isLegacyPreV11) {
+            return ShizukuAvailability.NOT_RUNNING
         }
         val granted = runCatching {
             Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED

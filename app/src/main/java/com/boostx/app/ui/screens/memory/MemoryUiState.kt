@@ -19,6 +19,17 @@ data class TopMemoryUserUiItem(
 )
 
 @Immutable
+data class RecentAppUsageUiItem(
+    val packageName: String,
+    val appName: String,
+    val lastUsedAtMs: Long,
+    val totalTimeInForegroundMs: Long,
+    val isRecentlyActive: Boolean,
+    val isProtected: Boolean,
+    val icon: ImageBitmap? = null,
+)
+
+@Immutable
 data class MemoryUiState(
     val snapshot: MemorySnapshot = MemorySnapshot.Empty,
     val selectedAggressiveness: CleanupAggressiveness = CleanupAggressiveness.BALANCED,
@@ -27,9 +38,12 @@ data class MemoryUiState(
     val isCleaning: Boolean = false,
     val cooldownSecondsRemaining: Int = 0,
     val cooldownMessage: String? = null,
+    val cleanupErrorMessage: String? = null,
     val lastCleanupResult: CleanupResult? = null,
     val recentCleanups: List<CleanupRun> = emptyList(),
     val lastSessionSamples: List<SessionMemorySample> = emptyList(),
+    val isLoadingRecentApps: Boolean = false,
+    val recentAppUsages: List<RecentAppUsageUiItem> = emptyList(),
     val shizukuModeEnabled: Boolean = false,
     val shizukuAvailability: ShizukuAvailability = ShizukuAvailability.NOT_INSTALLED,
     val isShizukuSetupExpanded: Boolean = false,

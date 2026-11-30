@@ -2,11 +2,7 @@ package com.boostx.app.data.source
 
 import android.app.ActivityManager
 import android.content.Context
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Debug
-import com.boostx.app.domain.model.MemoryCleanupResult
 import com.boostx.app.domain.model.MemorySnapshot
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -66,11 +62,28 @@ class MemoryInfoSource @Inject constructor(
             return@withContext MemorySnapshot.Empty
         }
 
-        val total = memInfo?.totalMem?.takeIf { it > 0L }
-            ?: proc?.memTotalKb?.let { kb -> kb * BYTES_PER_KB }
-            ?: 0L
-        val rawAvailFromProc = proc?.memAvailableKb?.let { kb -> kb * BYTES_PER_KB }
-        val rawAvail = rawAvailFromProc ?: memInfo?.availMem ?: 0L
+        // Keep total and available measurements consistent within the chosen source when both
+        // /proc/meminfo fields exist, falling back cleanly to ActivityManager.MemoryInfo.
+        val procTotalBytes = proc?.memTotalKb?.takeIf { it > 0L }?.times(BYTES_PER_KB)
+        val procAvailBytes = proc?.memAvailableKb?.takeIf { it >= 0L }?.times(BYTES_PER_KB)
+        val amTotalBytes = memInfo?.totalMem?.takeIf { it > 0L }
+        val amAvailBytes = memInfo?.availMem?.takeIf { it >= 0L }
+
+        val (total, rawAvail, usesProc) = when {
+            procTotalBytes != null && procAvailBytes != null ->
+                Triple(procTotalBytes, procAvailBytes, true)
+            amTotalBytes != null && procAvailBytes != null ->
+                Triple(amTotalBytes, procAvailBytes, true)
+            amTotalBytes != null && amAvailBytes != null ->
+                Triple(amTotalBytes, amAvailBytes, false)
+            else ->
+                Triple(
+                    amTotalBytes ?: procTotalBytes ?: 0L,
+                    amAvailBytes ?: procAvailBytes ?: 0L,
+                    procAvailBytes != null,
+                )
+        }
+
         val avail = if (total > 0L) rawAvail.coerceIn(0L, total) else rawAvail.coerceAtLeast(0L)
         val used = (total - avail).coerceAtLeast(0L)
         val usedPercent = if (total > 0L) {
@@ -78,19 +91,21 @@ class MemoryInfoSource @Inject constructor(
         } else {
             0f
         }
+        val thresholdBytes = memInfo?.threshold?.coerceAtLeast(0L) ?: 0L
+        val lowMemory = memInfo?.lowMemory ?: (thresholdBytes > 0L && avail <= thresholdBytes)
 
         MemorySnapshot(
             totalBytes = total,
             availableBytes = avail,
             usedBytes = used,
             usedPercent = usedPercent,
-            lowMemory = memInfo?.lowMemory ?: false,
-            thresholdBytes = memInfo?.threshold?.coerceAtLeast(0L) ?: 0L,
+            lowMemory = lowMemory,
+            thresholdBytes = thresholdBytes,
             cachedMb = proc?.cachedKb?.div(KB_PER_MB),
             swapTotalMb = proc?.swapTotalKb?.div(KB_PER_MB),
             swapFreeMb = proc?.swapFreeKb?.div(KB_PER_MB),
             ownFootprintMb = readOwnFootprintMbSync(),
-            fromProcMemInfo = proc?.memAvailableKb != null,
+            fromProcMemInfo = usesProc,
         )
     }
 
@@ -115,84 +130,6 @@ class MemoryInfoSource @Inject constructor(
             delay(intervalMs)
         }
     }.flowOn(Dispatchers.IO)
-
-    suspend fun freeBackgroundMemory(
-        excludedPackages: Set<String> = emptySet(),
-    ): MemoryCleanupResult = withContext(Dispatchers.Default) {
-        val manager = activityManager
-        val before = readDetailedSnapshot()
-        if (manager == null) {
-            return@withContext MemoryCleanupResult(
-                before = before,
-                after = before,
-                freedBytes = 0L,
-                freedMb = 0L,
-                processesSignaled = 0,
-            )
-        }
-
-        val candidates = collectKillablePackages(excludedPackages + context.packageName)
-        var signaled = 0
-        for (pkg in candidates) {
-            val succeeded = runCatching {
-                manager.killBackgroundProcesses(pkg)
-            }.isSuccess
-            if (succeeded) {
-                signaled++
-            }
-        }
-
-        // Allow Android's process reaper a brief moment to reclaim pages before measuring again.
-        delay(220L)
-
-        val after = readDetailedSnapshot()
-        val freedBytes = (after.availableBytes - before.availableBytes).coerceAtLeast(0L)
-        val freedMb = freedBytes / (1024L * 1024L)
-
-        MemoryCleanupResult(
-            before = before,
-            after = after,
-            freedBytes = freedBytes,
-            freedMb = freedMb,
-            processesSignaled = signaled,
-        )
-    }
-
-    @Suppress("DEPRECATION")
-    private fun collectKillablePackages(excluded: Set<String>): Set<String> {
-        val packages = LinkedHashSet<String>()
-
-        activityManager?.runningAppProcesses?.forEach { proc ->
-            if (proc.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
-                proc.pkgList?.forEach { pkg ->
-                    if (pkg !in excluded) {
-                        packages += pkg
-                    }
-                }
-            }
-        }
-
-        runCatching {
-            val pm = context.packageManager
-            val apps = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0L))
-            } else {
-                pm.getInstalledApplications(0)
-            }
-            for (app in apps) {
-                if (app.packageName in excluded) continue
-                val isPersistent = (app.flags and ApplicationInfo.FLAG_PERSISTENT) != 0
-                val isCoreSystem =
-                    (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0 &&
-                        (app.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0
-                if (!isPersistent && !isCoreSystem) {
-                    packages += app.packageName
-                }
-            }
-        }
-
-        return packages
-    }
 
     private companion object {
         const val BYTES_PER_KB = 1024L

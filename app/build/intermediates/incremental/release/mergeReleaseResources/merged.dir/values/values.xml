@@ -80,6 +80,14 @@
     <color name="boostx_surface1">#14121B</color>
     <color name="call_notification_answer_color">#1d873b</color>
     <color name="call_notification_decline_color">#d93025</color>
+    <color name="common_google_signin_btn_text_dark_default">@android:color/white</color>
+    <color name="common_google_signin_btn_text_dark_disabled">#1F000000</color>
+    <color name="common_google_signin_btn_text_dark_focused">@android:color/black</color>
+    <color name="common_google_signin_btn_text_dark_pressed">@android:color/white</color>
+    <color name="common_google_signin_btn_text_light_default">#90000000</color>
+    <color name="common_google_signin_btn_text_light_disabled">#1F000000</color>
+    <color name="common_google_signin_btn_text_light_focused">#90000000</color>
+    <color name="common_google_signin_btn_text_light_pressed">#DE000000</color>
     <color name="notification_action_color_filter">@color/androidx_core_secondary_text_default_material_light</color>
     <color name="notification_icon_bg_color">#ff9e9e9e</color>
     <dimen name="compat_button_inset_horizontal_material">4dp</dimen>
@@ -183,6 +191,7 @@
     <id name="view_tree_view_model_store_owner"/>
     <item name="visible_removing_fragment_view_tag" type="id"/>
     <item name="wrapped_composition_tag" type="id"/>
+    <integer name="google_play_services_version">12451000</integer>
     <integer name="m3c_window_layout_in_display_cutout_mode">1</integer>
     <integer name="status_bar_notification_info_maxnum">999</integer>
     <string name="action_boost_and_play">Boost and play</string>
@@ -212,9 +221,32 @@
     <string name="cd_boost_and_play_game">Boost and play %1$s</string>
     <string name="close_drawer">"Close navigation menu"</string>
     <string name="close_sheet">"Close sheet"</string>
+    <string msgid="2523291102206661146" name="common_google_play_services_enable_button">Enable</string>
+    <string msgid="227660514972886228" name="common_google_play_services_enable_text"><xliff:g id="app_name">%1$s</xliff:g> won\'t work unless you enable Google Play services.</string>
+    <string msgid="5122002158466380389" name="common_google_play_services_enable_title">Enable Google Play services</string>
+    <string msgid="7153882981874058840" name="common_google_play_services_install_button">Install</string>
+    <string name="common_google_play_services_install_text"><xliff:g id="app_name">%1$s</xliff:g> won\'t run without Google Play services, which are missing from your device.</string>
+    <string msgid="7215213145546190223" name="common_google_play_services_install_title">Get Google Play services</string>
+    <string name="common_google_play_services_notification_channel_name">Google Play services availability</string>
+    <string name="common_google_play_services_notification_ticker">Google Play services error</string>
+    <string name="common_google_play_services_unknown_issue"><xliff:g id="app_name">%1$s</xliff:g> is having trouble with Google Play services. Please try again.</string>
+    <string name="common_google_play_services_unsupported_text"><xliff:g id="app_name">%1$s</xliff:g> won\'t run without Google Play services, which are not supported by your device.</string>
+    <string msgid="6556509956452265614" name="common_google_play_services_update_button">Update</string>
+    <string msgid="9053896323427875356" name="common_google_play_services_update_text"><xliff:g id="app_name">%1$s</xliff:g> won\'t run unless you update Google Play services.</string>
+    <string msgid="6006316683626838685" name="common_google_play_services_update_title">Update Google Play services</string>
+    <string name="common_google_play_services_updating_text"><xliff:g id="app_name">%1$s</xliff:g> won\'t run without Google Play services, which are currently updating.</string>
+    <string name="common_google_play_services_wear_update_text">New version of Google Play services needed. It will update itself shortly.</string>
+    <string name="common_open_on_phone">Open on phone</string>
+    <string name="common_signin_button_text">Sign in</string>
+    <string name="common_signin_button_text_long">Sign in with Google</string>
     <string name="default_error_message">"Invalid input"</string>
     <string name="default_popup_window_title" tools:ignore="ExtraTranslation">"Pop-Up Window"</string>
     <string name="dropdown_menu">"Dropdown menu"</string>
+    <string name="gcm_defaultSenderId" translatable="false">272339817072</string>
+    <string name="google_api_key" translatable="false">AIzaSyCsXjthHzZNKBs8mjK5_idQCjSNemtRxgU</string>
+    <string name="google_app_id" translatable="false">1:272339817072:android:47765d91ab9dbf660d9ab5</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyCsXjthHzZNKBs8mjK5_idQCjSNemtRxgU</string>
+    <string name="google_storage_bucket" translatable="false">boostx-9ec61.firebasestorage.app</string>
     <string name="honesty_note">Boost silences alerts and frees background memory. It doesn’t overclock your phone.</string>
     <string name="in_progress">In progress</string>
     <string name="indeterminate">Partially checked</string>
@@ -316,20 +348,28 @@
     <string name="m3c_tooltip_pane_description">Tooltip</string>
     <string name="m3c_wide_navigation_rail_close_rail">"Close rail"</string>
     <string name="m3c_wide_navigation_rail_pane_title">"Navigation rail"</string>
+    <string name="memory_active_now">Active recently</string>
+    <string name="memory_app_info">App info</string>
     <string name="memory_apps_reopen_note">Apps will reopen when you need them.</string>
     <string name="memory_clean_now">Clean memory now</string>
     <string name="memory_cleaning_detail">Measuring baseline, closing background apps, and re-measuring…</string>
     <string name="memory_cleaning_progress">Cleaning memory…</string>
+    <string name="memory_recent_activity">Recent app activity</string>
+    <string name="memory_recent_activity_desc">Read natively via Android UsageStatsManager. Toggle Keep running or open App info to force-stop individually.</string>
+    <string name="memory_recent_activity_empty">No recent user apps recorded in the last 24 hours.</string>
+    <string name="memory_recent_activity_usage_prompt">Allow Usage access to inspect recent app activity and foreground time without Shizuku.</string>
     <string name="memory_recent_cleanups">Recent cleanups</string>
     <string name="memory_recent_cleanups_empty">No cleanups yet. Run your first one above.</string>
     <string name="memory_session_timeline">Last session memory</string>
     <string name="memory_session_timeline_empty">No session timeline yet. Boost and play a game to record available memory over time.</string>
+    <string name="memory_shizuku_developer_options">Developer options</string>
     <string name="memory_shizuku_label">Shizuku</string>
     <string name="memory_shizuku_locked">Turn on Shizuku mode to see which apps use the most memory</string>
     <string name="memory_shizuku_setup_cta">Set up</string>
     <string name="memory_shizuku_step_allow">3. Tap Allow when prompted for BoostX permission.</string>
     <string name="memory_shizuku_step_install">1. Install Shizuku from the Play Store or official site.</string>
     <string name="memory_shizuku_step_start">2. Open Shizuku and start it using Wireless debugging.</string>
+    <string name="memory_shizuku_step_wireless">On Android 11+, enable Developer options → Wireless debugging to start Shizuku without a PC.</string>
     <string name="memory_strong_warning">Apps you close will take longer to reopen and may use extra battery.</string>
     <string name="memory_title">Memory</string>
     <string name="memory_tools_desc">Check live RAM pressure, clean background apps, and protect essential apps.</string>
@@ -347,7 +387,7 @@
     <string name="onboarding_back">Back</string>
     <string name="onboarding_continue">Continue to BoostX</string>
     <string name="onboarding_next">Next</string>
-    <string name="onboarding_permissions_subtitle">Everything works offline on your device. Skip any permission you don’t need.</string>
+    <string name="onboarding_permissions_subtitle">Optimization works offline on your device. Optional anonymous diagnostics can be turned off anytime in Tools. Skip any permission you don’t need.</string>
     <string name="onboarding_permissions_title">Choose your permissions</string>
     <string name="onboarding_skip">Skip</string>
     <string name="profile_brightness_desc">Keeps brightness steady while you play.</string>
@@ -381,6 +421,7 @@
     <string name="profiles_group_screen">Screen</string>
     <string name="profiles_unsaved_body">You have unsaved changes to %1$s. Save or discard them before leaving.</string>
     <string name="profiles_unsaved_title">Unsaved changes</string>
+    <string name="project_id" translatable="false">boostx-9ec61</string>
     <string name="range_end">"Range end"</string>
     <string name="range_start">"Range start"</string>
     <string name="selected">Selected</string>
@@ -402,6 +443,9 @@
     <string name="switch_role">Switch</string>
     <string name="tab">Tab</string>
     <string name="template_percent"><xliff:g id="percentage">%1$d</xliff:g> percent.</string>
+    <string name="tools_analytics_desc">Sends privacy-safe screen and feature usage counts to Firebase Analytics. Never logs installed apps or personal data.</string>
+    <string name="tools_analytics_title">Anonymous usage &amp; error analytics</string>
+    <string name="tools_battery_thermal">Battery &amp; thermal</string>
     <string name="tools_capture_shortcuts">Capture shortcuts</string>
     <string name="tools_clear_cache">Clear cache</string>
     <string name="tools_game_mode">Game mode</string>
@@ -413,6 +457,7 @@
     <string name="tools_permissions_desc">Skipped permissions only turn off the feature that needs them.</string>
     <string name="tools_permissions_setup">Permissions &amp; setup</string>
     <string name="tools_permissions_status">%1$d of %2$d permissions allowed</string>
+    <string name="tools_privacy_diagnostics">Privacy &amp; diagnostics</string>
     <string name="tools_record_screen">Record screen</string>
     <string name="tools_replay_intro">Replay intro</string>
     <string name="tools_review_permissions">Review</string>
@@ -468,6 +513,14 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
+    <style name="Theme.PlayCore.Transparent" parent="android:Theme">
+<item name="android:windowIsTranslucent">true</item>
+<item name="android:windowBackground">@android:color/transparent</item>
+<item name="android:windowContentOverlay">@null</item>
+<item name="android:windowNoTitle">true</item>
+<item name="android:windowIsFloating">true</item>
+<item name="android:backgroundDimEnabled">false</item>
+</style>
     <style name="Widget.Compat.NotificationActionContainer" parent="">
         <item name="android:background">@drawable/notification_action_background</item>
     </style>
@@ -807,6 +860,19 @@
         
         <attr name="android:color"/>
     </declare-styleable>
+    <declare-styleable name="LoadingImageView"><attr name="imageAspectRatioAdjust">
+<enum name="none" value="0"/>
+
+<enum name="adjust_width" value="1"/>
+
+<enum name="adjust_height" value="2"/>
+
+</attr>
+
+<attr format="float" name="imageAspectRatio"/>
+
+<attr format="boolean" name="circleCrop"/>
+</declare-styleable>
     <declare-styleable name="NavAction">
         <attr name="android:id"/>
         <attr format="reference" name="destination"/>
@@ -846,6 +912,25 @@
         <attr format="string" name="route"/>
         <attr name="android:label"/>
     </declare-styleable>
+    <declare-styleable name="SignInButton"><attr format="reference" name="buttonSize">
+<enum name="standard" value="0"/>
+
+<enum name="wide" value="1"/>
+
+<enum name="icon_only" value="2"/>
+
+</attr>
+<attr format="reference" name="colorScheme">
+<enum name="dark" value="0"/>
+
+<enum name="light" value="1"/>
+
+<enum name="auto" value="2"/>
+
+</attr>
+
+<attr format="reference|string" name="scopeUris"/>
+</declare-styleable>
     <declare-styleable name="SplitPairFilter">
         
         <attr format="string" name="primaryActivityName"/>

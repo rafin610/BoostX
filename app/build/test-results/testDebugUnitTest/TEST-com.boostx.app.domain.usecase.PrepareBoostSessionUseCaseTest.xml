@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:52.682Z" hostname="pop-os" time="0.038">
+<testsuite name="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-30T09:02:46.010Z" hostname="pop-os" time="0.031">
   <properties/>
-  <testcase name="buildPlannedSteps_includesOnlyEnabledProfileFeatures" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.005"/>
-  <testcase name="executeStep_memoryMeasured_formatsGbExcludesTargetGameAndPersistsStats" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.008"/>
-  <testcase name="buildPlannedSteps_fallsBackToSessionPrepWhenAllTogglesOff" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.003"/>
+  <testcase name="buildPlannedSteps_includesOnlyEnabledProfileFeatures" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.006"/>
+  <testcase name="executeStep_memoryMeasured_formatsGbExcludesTargetGameAndPersistsStats" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.007"/>
+  <testcase name="buildPlannedSteps_fallsBackToSessionPrepWhenAllTogglesOff" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.002"/>
   <testcase name="executeStep_screenKeepAwakeCompletedEvenWhenBrightnessPermissionMissing" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.003"/>
   <testcase name="executeStep_skippedDndAndOverlay_exposeMissingPermissionsOnlyForThoseSteps" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.002"/>
-  <testcase name="executeStep_memoryHonesty_reportsNothingFreedWhenDeltaIsZero" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.004"/>
-  <testcase name="executeStep_memoryRespectsCooldownAndOncePerSessionGuard" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.004"/>
-  <testcase name="executeStep_memoryNegativeDelta_reportsCheckedWithNegativeMb" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.004"/>
-  <testcase name="executeStep_memorySmallFreed_reportsAlreadyLeanWithMeasuredMb" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.003"/>
+  <testcase name="executeStep_memoryHonesty_reportsNothingFreedWhenDeltaIsZero" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.003"/>
+  <testcase name="executeStep_memoryRespectsCooldownAndOncePerSessionGuard" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.003"/>
+  <testcase name="executeStep_memoryNegativeDelta_reportsCheckedWithNegativeMb" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.003"/>
+  <testcase name="executeStep_memorySmallFreed_reportsAlreadyLeanWithMeasuredMb" classname="com.boostx.app.domain.usecase.PrepareBoostSessionUseCaseTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

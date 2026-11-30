@@ -1,8 +1,11 @@
 package com.boostx.app.domain.usecase
 
+import android.os.Build
 import com.boostx.app.data.di.DefaultDispatcher
 import com.boostx.app.data.shizuku.ShizukuCommandValidator
 import com.boostx.app.data.source.DumpsysMemInfoParser
+import com.boostx.app.domain.analytics.AnalyticsTracker
+import com.boostx.app.domain.analytics.NoOpAnalyticsTracker
 import com.boostx.app.domain.model.AppMemoryUsageItem
 import com.boostx.app.domain.model.CleanableAppCandidate
 import com.boostx.app.domain.model.CleanupAggressiveness
@@ -12,6 +15,7 @@ import com.boostx.app.domain.model.CleanupResult
 import com.boostx.app.domain.model.CleanupRun
 import com.boostx.app.domain.model.CleanupTrigger
 import com.boostx.app.domain.model.MemorySnapshot
+import com.boostx.app.domain.model.RecentAppsUsageResult
 import com.boostx.app.domain.repository.MemoryCleanupGateway
 import com.boostx.app.domain.repository.MemoryRepository
 import com.boostx.app.domain.repository.ShizukuMemoryGateway
@@ -20,6 +24,7 @@ import com.boostx.app.util.FormatUtils
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.ceil
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -44,7 +49,23 @@ open class MemoryCleaner @Inject constructor(
     private val shizukuGateway: ShizukuMemoryGateway,
     private val timeProvider: TimeProvider,
     @DefaultDispatcher private val workerDispatcher: CoroutineDispatcher,
+    private val analyticsTracker: AnalyticsTracker,
 ) {
+    constructor(
+        memoryRepository: MemoryRepository,
+        cleanupGateway: MemoryCleanupGateway,
+        shizukuGateway: ShizukuMemoryGateway,
+        timeProvider: TimeProvider,
+        workerDispatcher: CoroutineDispatcher,
+    ) : this(
+        memoryRepository = memoryRepository,
+        cleanupGateway = cleanupGateway,
+        shizukuGateway = shizukuGateway,
+        timeProvider = timeProvider,
+        workerDispatcher = workerDispatcher,
+        analyticsTracker = NoOpAnalyticsTracker,
+    )
+
     private val cleanupMutex = Mutex()
     private val cleanedPreLaunchSessionKeys = HashSet<String>()
 
@@ -76,120 +97,155 @@ open class MemoryCleaner @Inject constructor(
                 )
             }
 
-            val startedWallMs = timeProvider.nowWallMs()
-            val startedElapsedMs = timeProvider.elapsedRealtimeMs()
-
-            // Step 1: Baseline — 3 samples over 600 ms, take median availableMb.
-            val before = takeMedianSample()
-
-            // Step 2: Build target list with safety protections and aggressiveness filter.
-            val allLaunchableApps = cleanupGateway.getLaunchableApps()
-            val defaultKeepPackages = allLaunchableApps
-                .asSequence()
-                .filter { it.isKeepDefaultCategory }
-                .map { it.packageName }
-                .toList()
-            memoryRepository.seedKeepListIfNeeded(defaultKeepPackages)
-
-            val keepPackages = memoryRepository.getKeepPackageNames()
-            val builtInProtected = cleanupGateway.getBuiltInProtectedPackages()
-            val foregroundPackage = cleanupGateway.getForegroundPackage(startedWallMs)
-            val usageResult = cleanupGateway.getUsageTimestamps(startedWallMs)
-
-            val usageMissingFallback =
-                !usageResult.usageAccessGranted && aggressiveness != CleanupAggressiveness.STRONG
-            val effectiveAggressiveness = if (usageMissingFallback) {
-                CleanupAggressiveness.STRONG
-            } else {
-                aggressiveness
-            }
-
-            val targets = filterTargets(
-                candidates = allLaunchableApps,
-                builtInProtected = builtInProtected,
-                keepPackages = keepPackages,
-                foregroundPackage = foregroundPackage,
-                targetGamePackage = targetGamePackageName,
-                effectiveAggressiveness = effectiveAggressiveness,
-                lastUsedByPackageMs = usageResult.lastUsedByPackageMs,
-                nowWallMs = startedWallMs,
+            val shizukuActive = shizukuGateway.isReadyAndEnabled()
+            val intendedMode = if (shizukuActive) CleanupMode.SHIZUKU else CleanupMode.NORMAL
+            analyticsTracker.logCleanupStarted(
+                trigger = trigger,
+                aggressiveness = aggressiveness,
+                mode = intendedMode,
             )
 
-            // Step 3: Signal stop/kill with a small spacing delay to avoid system spikes.
-            val shizukuActive = shizukuGateway.isReadyAndEnabled()
-            var killedCount = 0
-            var shizukuSucceededCount = 0
-            for (index in targets.indices) {
-                val pkg = targets[index].packageName
-                var handled = false
-                if (shizukuActive && ShizukuCommandValidator.isValidPackageName(pkg)) {
-                    val stopResult = shizukuGateway.forceStopPackage(pkg)
-                    if (stopResult.getOrDefault(false)) {
-                        killedCount++
-                        shizukuSucceededCount++
-                        handled = true
+            try {
+                val startedWallMs = timeProvider.nowWallMs()
+                val startedElapsedMs = timeProvider.elapsedRealtimeMs()
+
+                // Step 1: Baseline — 3 samples over 600 ms, take median availableMb.
+                val before = takeMedianSample()
+
+                // Step 2: Build target list with safety protections and aggressiveness filter.
+                val allLaunchableApps = cleanupGateway.getLaunchableApps()
+                if (allLaunchableApps.isNotEmpty()) {
+                    val defaultKeepPackages = allLaunchableApps
+                        .asSequence()
+                        .filter { it.isKeepDefaultCategory }
+                        .map { it.packageName }
+                        .toList()
+                    memoryRepository.seedKeepListIfNeeded(defaultKeepPackages)
+                }
+
+                val keepPackages = memoryRepository.getKeepPackageNames()
+                val builtInProtected = cleanupGateway.getBuiltInProtectedPackages()
+                val foregroundPackage = cleanupGateway.getForegroundPackage(startedWallMs)
+                val usageResult = cleanupGateway.getUsageTimestamps(startedWallMs)
+
+                val usageMissingFallback =
+                    !usageResult.usageAccessGranted && aggressiveness != CleanupAggressiveness.STRONG
+                val effectiveAggressiveness = if (usageMissingFallback) {
+                    CleanupAggressiveness.STRONG
+                } else {
+                    aggressiveness
+                }
+
+                val targets = filterTargets(
+                    candidates = allLaunchableApps,
+                    builtInProtected = builtInProtected,
+                    keepPackages = keepPackages,
+                    foregroundPackage = foregroundPackage,
+                    targetGamePackage = targetGamePackageName,
+                    effectiveAggressiveness = effectiveAggressiveness,
+                    lastUsedByPackageMs = usageResult.lastUsedByPackageMs,
+                    nowWallMs = startedWallMs,
+                )
+
+                val androidBackgroundRestricted =
+                    !shizukuActive && cleanupGateway.isBackgroundKillRestrictedByPlatform()
+
+                // When Shizuku is active and dumpsys meminfo reports live processes, focus only
+                // on candidate packages that actually have running processes in memory.
+                val shizukuRunningPackages: Set<String>? = if (shizukuActive) {
+                    val entries = shizukuGateway.queryProcessMemory().getOrNull().orEmpty()
+                    if (entries.isNotEmpty()) {
+                        entries.mapNotNull { DumpsysMemInfoParser.extractPackageName(it.processName) }
+                            .toSet()
                     } else {
-                        // Optional trim attempt + automatic fallback to Normal killBackgroundProcesses
-                        shizukuGateway.trimMemory(pkg, "COMPLETE")
+                        null
+                    }
+                } else {
+                    null
+                }
+
+                val executionTargets = if (shizukuRunningPackages != null) {
+                    targets.filter { it.packageName in shizukuRunningPackages }
+                } else {
+                    targets
+                }
+
+                // Step 3: Signal stop/kill with a small spacing delay to avoid system spikes.
+                var killedCount = 0
+                var shizukuSucceededCount = 0
+                if (!androidBackgroundRestricted) {
+                    for (index in executionTargets.indices) {
+                        val pkg = executionTargets[index].packageName
+                        var handled = false
+                        if (shizukuActive && ShizukuCommandValidator.isValidPackageName(pkg)) {
+                            val stopResult = shizukuGateway.forceStopPackage(pkg)
+                            if (stopResult.getOrDefault(false)) {
+                                killedCount++
+                                shizukuSucceededCount++
+                                handled = true
+                            } else {
+                                // Optional trim attempt + automatic fallback to Normal killBackgroundProcesses
+                                shizukuGateway.trimMemory(pkg, "COMPLETE")
+                            }
+                        }
+                        if (!handled && cleanupGateway.killBackgroundPackage(pkg)) {
+                            killedCount++
+                        }
+                        if (index < executionTargets.lastIndex) {
+                            delay(PER_PACKAGE_KILL_DELAY_MS)
+                        }
                     }
                 }
-                if (!handled && cleanupGateway.killBackgroundPackage(pkg)) {
-                    killedCount++
+
+                // Step 4: Wait 1500 ms for process reaper, then measure 3 samples over 600 ms.
+                delay(POST_KILL_SETTLE_DELAY_MS)
+                val after = takeMedianSample()
+
+                // Step 5: Compute measured delta (may be 0 or negative) and save CleanupRun.
+                val availableBeforeMb = before.availableMb
+                val availableAfterMb = after.availableMb
+                val freedMb = availableAfterMb - availableBeforeMb
+                val durationMs = (timeProvider.elapsedRealtimeMs() - startedElapsedMs).coerceAtLeast(0L)
+
+                val previousRun = memoryRepository.getRecentCleanups(limit = 1).firstOrNull()
+                val hint = when {
+                    androidBackgroundRestricted -> HINT_ANDROID_14_RESTRICTED
+                    freedMb <= 0L && previousRun != null && previousRun.freedMb <= 0L -> HINT_NOT_HELPING
+                    else -> null
                 }
-                if (index < targets.lastIndex) {
-                    delay(PER_PACKAGE_KILL_DELAY_MS)
+
+                val mode = if (shizukuActive && (executionTargets.isEmpty() || shizukuSucceededCount > 0)) {
+                    CleanupMode.SHIZUKU
+                } else {
+                    CleanupMode.NORMAL
                 }
-            }
+                memoryRepository.recordCleanupRun(
+                    CleanupRun(
+                        startedAt = startedWallMs,
+                        availableBeforeMb = availableBeforeMb,
+                        availableAfterMb = availableAfterMb,
+                        freedMb = freedMb,
+                        killedCount = killedCount,
+                        durationMs = durationMs,
+                        mode = mode,
+                        aggressiveness = effectiveAggressiveness,
+                        trigger = trigger,
+                    ),
+                )
 
-            // Step 4: Wait 1500 ms for process reaper, then measure 3 samples over 600 ms.
-            delay(POST_KILL_SETTLE_DELAY_MS)
-            val after = takeMedianSample()
+                lastCompletedElapsedMs = timeProvider.elapsedRealtimeMs()
+                if (trigger == CleanupTrigger.PRE_LAUNCH && !sessionGuardKey.isNullOrBlank()) {
+                    cleanedPreLaunchSessionKeys += sessionGuardKey
+                }
 
-            // Step 5: Compute measured delta (may be 0 or negative) and save CleanupRun.
-            val availableBeforeMb = before.availableMb
-            val availableAfterMb = after.availableMb
-            val freedMb = availableAfterMb - availableBeforeMb
-            val durationMs = (timeProvider.elapsedRealtimeMs() - startedElapsedMs).coerceAtLeast(0L)
-
-            val previousRun = memoryRepository.getRecentCleanups(limit = 1).firstOrNull()
-            val hint = if (freedMb <= 0L && previousRun != null && previousRun.freedMb <= 0L) {
-                HINT_NOT_HELPING
-            } else {
-                null
-            }
-
-            val mode = if (shizukuActive && (targets.isEmpty() || shizukuSucceededCount > 0)) {
-                CleanupMode.SHIZUKU
-            } else {
-                CleanupMode.NORMAL
-            }
-            memoryRepository.recordCleanupRun(
-                CleanupRun(
-                    startedAt = startedWallMs,
-                    availableBeforeMb = availableBeforeMb,
-                    availableAfterMb = availableAfterMb,
+                val verdict = buildVerdict(
                     freedMb = freedMb,
+                    availableAfterMb = availableAfterMb,
                     killedCount = killedCount,
-                    durationMs = durationMs,
-                    mode = mode,
-                    aggressiveness = effectiveAggressiveness,
-                    trigger = trigger,
-                ),
-            )
+                    androidBackgroundKillRestricted = androidBackgroundRestricted,
+                )
 
-            lastCompletedElapsedMs = timeProvider.elapsedRealtimeMs()
-            if (trigger == CleanupTrigger.PRE_LAUNCH && !sessionGuardKey.isNullOrBlank()) {
-                cleanedPreLaunchSessionKeys += sessionGuardKey
-            }
-
-            val verdict = buildVerdict(
-                freedMb = freedMb,
-                availableAfterMb = availableAfterMb,
-                killedCount = killedCount,
-            )
-
-            CleanupOutcome.Completed(
-                CleanupResult(
+                val result = CleanupResult(
                     before = before,
                     after = after,
                     availableBeforeMb = availableBeforeMb,
@@ -204,10 +260,34 @@ open class MemoryCleaner @Inject constructor(
                     verdict = verdict,
                     hint = hint,
                     usageAccessMissingFallback = usageMissingFallback,
-                ),
-            )
+                    androidBackgroundKillRestricted = androidBackgroundRestricted,
+                )
+                analyticsTracker.logCleanupCompleted(result)
+                CleanupOutcome.Completed(result)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                analyticsTracker.logCleanupFailed(
+                    trigger = trigger,
+                    aggressiveness = aggressiveness,
+                    mode = intendedMode,
+                    reason = error::class.java.simpleName,
+                )
+                throw error
+            }
         }
     }
+
+    suspend fun loadRecentAppsUsage(limit: Int = 12): RecentAppsUsageResult =
+        withContext(workerDispatcher) {
+            val nowMs = timeProvider.nowWallMs()
+            val protectedSet = loadProtectedPackageSet(nowWallMs = nowMs)
+            cleanupGateway.getRecentAppsUsage(
+                nowWallMs = nowMs,
+                protectedPackages = protectedSet,
+                limit = limit,
+            )
+        }
 
     suspend fun loadTopMemoryUsers(limit: Int = 20): TopMemoryUsersResult = withContext(workerDispatcher) {
         if (!shizukuGateway.isReadyAndEnabled()) {
@@ -217,7 +297,11 @@ open class MemoryCleaner @Inject constructor(
             )
         }
         val processResult = shizukuGateway.queryProcessMemory()
-        val processEntries = processResult.getOrElse {
+        val processEntries = processResult.getOrElse { error ->
+            analyticsTracker.logNonFatalError(
+                component = "shizuku_dumpsys",
+                errorType = error::class.java.simpleName,
+            )
             return@withContext TopMemoryUsersResult(
                 items = emptyList(),
                 errorMessage = "Could not read app memory via Shizuku. Try refreshing.",
@@ -272,6 +356,8 @@ open class MemoryCleaner @Inject constructor(
         val message = when {
             shizukuClosed -> "Closed $label via Shizuku."
             closed -> "Shizuku was unavailable; asked background $label to close."
+            cleanupGateway.isBackgroundKillRestrictedByPlatform() ->
+                "Android ${Build.VERSION.RELEASE} restricts force-stopping $label without Shizuku. Open App info to stop it manually."
             else -> "Could not close $label right now."
         }
         AppCloseResult(
@@ -342,6 +428,8 @@ open class MemoryCleaner @Inject constructor(
 
         const val HINT_NOT_HELPING =
             "Cleanup isn’t helping on this phone right now. Closing apps you don’t need yourself works better."
+        const val HINT_ANDROID_14_RESTRICTED =
+            "Android 14+ prevents apps from closing other apps in the background without Shizuku. Turn on optional Shizuku mode or close heavy apps in App info."
 
         fun computeMedian(values: List<Long>): Long {
             if (values.isEmpty()) return 0L
@@ -400,7 +488,11 @@ open class MemoryCleaner @Inject constructor(
             freedMb: Long,
             availableAfterMb: Long,
             killedCount: Int,
+            androidBackgroundKillRestricted: Boolean = false,
         ): String = when {
+            androidBackgroundKillRestricted -> {
+                "Android 14+ restricts background app closing without Shizuku. $availableAfterMb MB currently available."
+            }
             freedMb < 0L -> {
                 "Other activity used ${-freedMb} MB while checking. $availableAfterMb MB available."
             }

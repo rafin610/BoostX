@@ -9,6 +9,7 @@ interface ShizukuMemoryGateway {
 
     fun refreshAvailability(): ShizukuAvailability
     fun requestPermission()
+    fun shouldShowPermissionRationale(): Boolean = false
     fun openShizukuAppOrStore(): Boolean
 
     suspend fun isReadyAndEnabled(): Boolean

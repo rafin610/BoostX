@@ -1,5 +1,6 @@
 package com.boostx.app.domain.usecase;
 
+import com.boostx.app.domain.analytics.AnalyticsTracker;
 import com.boostx.app.domain.repository.MemoryCleanupGateway;
 import com.boostx.app.domain.repository.MemoryRepository;
 import com.boostx.app.domain.repository.ShizukuMemoryGateway;
@@ -39,32 +40,38 @@ public final class MemoryCleaner_Factory implements Factory<MemoryCleaner> {
 
   private final Provider<CoroutineDispatcher> workerDispatcherProvider;
 
+  private final Provider<AnalyticsTracker> analyticsTrackerProvider;
+
   private MemoryCleaner_Factory(Provider<MemoryRepository> memoryRepositoryProvider,
       Provider<MemoryCleanupGateway> cleanupGatewayProvider,
       Provider<ShizukuMemoryGateway> shizukuGatewayProvider, Provider<TimeProvider> timeProvider,
-      Provider<CoroutineDispatcher> workerDispatcherProvider) {
+      Provider<CoroutineDispatcher> workerDispatcherProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
     this.memoryRepositoryProvider = memoryRepositoryProvider;
     this.cleanupGatewayProvider = cleanupGatewayProvider;
     this.shizukuGatewayProvider = shizukuGatewayProvider;
     this.timeProvider = timeProvider;
     this.workerDispatcherProvider = workerDispatcherProvider;
+    this.analyticsTrackerProvider = analyticsTrackerProvider;
   }
 
   @Override
   public MemoryCleaner get() {
-    return newInstance(memoryRepositoryProvider.get(), cleanupGatewayProvider.get(), shizukuGatewayProvider.get(), timeProvider.get(), workerDispatcherProvider.get());
+    return newInstance(memoryRepositoryProvider.get(), cleanupGatewayProvider.get(), shizukuGatewayProvider.get(), timeProvider.get(), workerDispatcherProvider.get(), analyticsTrackerProvider.get());
   }
 
   public static MemoryCleaner_Factory create(Provider<MemoryRepository> memoryRepositoryProvider,
       Provider<MemoryCleanupGateway> cleanupGatewayProvider,
       Provider<ShizukuMemoryGateway> shizukuGatewayProvider, Provider<TimeProvider> timeProvider,
-      Provider<CoroutineDispatcher> workerDispatcherProvider) {
-    return new MemoryCleaner_Factory(memoryRepositoryProvider, cleanupGatewayProvider, shizukuGatewayProvider, timeProvider, workerDispatcherProvider);
+      Provider<CoroutineDispatcher> workerDispatcherProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
+    return new MemoryCleaner_Factory(memoryRepositoryProvider, cleanupGatewayProvider, shizukuGatewayProvider, timeProvider, workerDispatcherProvider, analyticsTrackerProvider);
   }
 
   public static MemoryCleaner newInstance(MemoryRepository memoryRepository,
       MemoryCleanupGateway cleanupGateway, ShizukuMemoryGateway shizukuGateway,
-      TimeProvider timeProvider, CoroutineDispatcher workerDispatcher) {
-    return new MemoryCleaner(memoryRepository, cleanupGateway, shizukuGateway, timeProvider, workerDispatcher);
+      TimeProvider timeProvider, CoroutineDispatcher workerDispatcher,
+      AnalyticsTracker analyticsTracker) {
+    return new MemoryCleaner(memoryRepository, cleanupGateway, shizukuGateway, timeProvider, workerDispatcher, analyticsTracker);
   }
 }

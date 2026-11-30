@@ -1,6 +1,7 @@
 package com.boostx.app.ui.screens.boost;
 
 import android.content.Context;
+import com.boostx.app.domain.analytics.AnalyticsTracker;
 import com.boostx.app.domain.repository.InstalledAppsRepository;
 import com.boostx.app.domain.repository.ProfileRepository;
 import com.boostx.app.domain.usecase.PrepareBoostSessionUseCase;
@@ -42,23 +43,27 @@ public final class BoostViewModel_Factory implements Factory<BoostViewModel> {
 
   private final Provider<ActiveSessionHolder> activeSessionHolderProvider;
 
+  private final Provider<AnalyticsTracker> analyticsTrackerProvider;
+
   private BoostViewModel_Factory(Provider<Context> contextProvider,
       Provider<ProfileRepository> profileRepositoryProvider,
       Provider<InstalledAppsRepository> installedAppsRepositoryProvider,
       Provider<PrepareBoostSessionUseCase> prepareBoostSessionUseCaseProvider,
       Provider<RestoreSystemSettingsUseCase> restoreSystemSettingsUseCaseProvider,
-      Provider<ActiveSessionHolder> activeSessionHolderProvider) {
+      Provider<ActiveSessionHolder> activeSessionHolderProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
     this.contextProvider = contextProvider;
     this.profileRepositoryProvider = profileRepositoryProvider;
     this.installedAppsRepositoryProvider = installedAppsRepositoryProvider;
     this.prepareBoostSessionUseCaseProvider = prepareBoostSessionUseCaseProvider;
     this.restoreSystemSettingsUseCaseProvider = restoreSystemSettingsUseCaseProvider;
     this.activeSessionHolderProvider = activeSessionHolderProvider;
+    this.analyticsTrackerProvider = analyticsTrackerProvider;
   }
 
   @Override
   public BoostViewModel get() {
-    return newInstance(contextProvider.get(), profileRepositoryProvider.get(), installedAppsRepositoryProvider.get(), prepareBoostSessionUseCaseProvider.get(), restoreSystemSettingsUseCaseProvider.get(), activeSessionHolderProvider.get());
+    return newInstance(contextProvider.get(), profileRepositoryProvider.get(), installedAppsRepositoryProvider.get(), prepareBoostSessionUseCaseProvider.get(), restoreSystemSettingsUseCaseProvider.get(), activeSessionHolderProvider.get(), analyticsTrackerProvider.get());
   }
 
   public static BoostViewModel_Factory create(Provider<Context> contextProvider,
@@ -66,15 +71,16 @@ public final class BoostViewModel_Factory implements Factory<BoostViewModel> {
       Provider<InstalledAppsRepository> installedAppsRepositoryProvider,
       Provider<PrepareBoostSessionUseCase> prepareBoostSessionUseCaseProvider,
       Provider<RestoreSystemSettingsUseCase> restoreSystemSettingsUseCaseProvider,
-      Provider<ActiveSessionHolder> activeSessionHolderProvider) {
-    return new BoostViewModel_Factory(contextProvider, profileRepositoryProvider, installedAppsRepositoryProvider, prepareBoostSessionUseCaseProvider, restoreSystemSettingsUseCaseProvider, activeSessionHolderProvider);
+      Provider<ActiveSessionHolder> activeSessionHolderProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
+    return new BoostViewModel_Factory(contextProvider, profileRepositoryProvider, installedAppsRepositoryProvider, prepareBoostSessionUseCaseProvider, restoreSystemSettingsUseCaseProvider, activeSessionHolderProvider, analyticsTrackerProvider);
   }
 
   public static BoostViewModel newInstance(Context context, ProfileRepository profileRepository,
       InstalledAppsRepository installedAppsRepository,
       PrepareBoostSessionUseCase prepareBoostSessionUseCase,
       RestoreSystemSettingsUseCase restoreSystemSettingsUseCase,
-      ActiveSessionHolder activeSessionHolder) {
-    return new BoostViewModel(context, profileRepository, installedAppsRepository, prepareBoostSessionUseCase, restoreSystemSettingsUseCase, activeSessionHolder);
+      ActiveSessionHolder activeSessionHolder, AnalyticsTracker analyticsTracker) {
+    return new BoostViewModel(context, profileRepository, installedAppsRepository, prepareBoostSessionUseCase, restoreSystemSettingsUseCase, activeSessionHolder, analyticsTracker);
   }
 }

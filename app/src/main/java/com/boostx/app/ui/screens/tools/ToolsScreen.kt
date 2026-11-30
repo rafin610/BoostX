@@ -43,9 +43,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.boostx.app.R
+import com.boostx.app.domain.model.BatterySnapshot
 import com.boostx.app.domain.model.ConnectionType
 import com.boostx.app.domain.model.GameModeInfo
 import com.boostx.app.domain.model.GameStorageInfo
+import com.boostx.app.domain.model.ThermalLevel
+import com.boostx.app.domain.model.ThermalSnapshot
+import com.boostx.app.ui.components.BoostXSwitch
 import com.boostx.app.ui.components.BoostXTopBar
 import com.boostx.app.ui.components.GameTile
 import com.boostx.app.ui.components.GhostButton
@@ -74,6 +78,7 @@ fun ToolsScreen(
     onRecordShortcut: () -> Unit,
     onOpenPermissionsChecklist: () -> Unit,
     onReplayOnboarding: () -> Unit,
+    onToggleAnalyticsEnabled: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = BoostXTheme.colors
@@ -197,6 +202,28 @@ fun ToolsScreen(
                 NetworkCheckCard(
                     uiState = uiState,
                     onRunTest = onRunNetworkTest,
+                )
+            }
+        }
+
+        item(key = "battery_thermal_header") {
+            Box(
+                modifier = Modifier
+                    .centeredContentColumn()
+                    .padding(top = 26.dp, bottom = 12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.tools_battery_thermal),
+                    style = textStyles.sectionTitle,
+                )
+            }
+        }
+
+        item(key = "battery_thermal_card") {
+            Box(modifier = Modifier.centeredContentColumn()) {
+                BatteryThermalCard(
+                    battery = uiState.battery,
+                    thermal = uiState.thermal,
                 )
             }
         }
@@ -440,6 +467,28 @@ fun ToolsScreen(
                         )
                     }
                 }
+            }
+        }
+
+        item(key = "privacy_diagnostics_header") {
+            Box(
+                modifier = Modifier
+                    .centeredContentColumn()
+                    .padding(top = 26.dp, bottom = 12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.tools_privacy_diagnostics),
+                    style = textStyles.sectionTitle,
+                )
+            }
+        }
+
+        item(key = "privacy_diagnostics_card") {
+            Box(modifier = Modifier.centeredContentColumn()) {
+                PrivacyDiagnosticsCard(
+                    analyticsEnabled = uiState.analyticsEnabled,
+                    onToggleAnalytics = onToggleAnalyticsEnabled,
+                )
             }
         }
     }
@@ -700,12 +749,158 @@ private fun SmallPillButton(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            style = textStyles.captionMedium.copy(
-                color = if (enabled) colors.textPrimary else colors.textMuted,
-            ),
-            maxLines = 1,
-        )
+            Text(
+                text = label,
+                style = textStyles.captionMedium.copy(
+                    color = if (enabled) colors.textPrimary else colors.textMuted,
+                ),
+                maxLines = 1,
+            )
+        }
+}
+
+@Composable
+private fun BatteryThermalCard(
+    battery: BatterySnapshot,
+    thermal: ThermalSnapshot,
+) {
+    val colors = BoostXTheme.colors
+    val textStyles = BoostXTheme.textStyles
+
+    val voltageText = if (battery.voltageMv > 0) {
+        String.format(java.util.Locale.US, "%.2f V", battery.voltageMv / 1000f)
+    } else {
+        "--"
+    }
+    val statusSummary = buildString {
+        append(battery.statusLabel)
+        if (battery.chargeSource != "On battery") {
+            append(" · ")
+            append(battery.chargeSource)
+        }
+        if (battery.isPowerSaveMode) {
+            append(" · Power saver")
+        }
+    }
+    val recommendation = when {
+        thermal.level >= ThermalLevel.MODERATE || battery.temperatureC >= 40f ->
+            "Device is running warm (${FormatUtils.formatTemperatureC(battery.temperatureC)}). Let it cool, reduce brightness, or pause fast charging."
+        battery.isCharging && battery.temperatureC >= 37f ->
+            "Charging adds heat during play. Unplugging when battery allows helps keep thermals lower."
+        battery.isPowerSaveMode ->
+            "System Power Saver is active. Android limits background work and may cap peak frame rates."
+        battery.percent in 1..20 ->
+            "Battery is low (${battery.percent}%). Connect a charger before long matches or lower screen brightness."
+        else ->
+            "Thermals and battery look normal. Lowering screen brightness saves more battery than background app kills."
+    }
+    val isWarningState =
+        thermal.level >= ThermalLevel.MODERATE || battery.temperatureC >= 40f || battery.percent in 1..20
+
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "${battery.percent}%",
+                style = textStyles.heroTitle.tabular(),
+            )
+            Text(
+                text = statusSummary,
+                style = textStyles.captionMedium.copy(
+                    color = if (battery.isCharging) colors.success else colors.textMuted,
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            StatReadout(
+                label = "Temperature",
+                value = FormatUtils.formatTemperatureC(battery.temperatureC),
+                modifier = Modifier.weight(1f),
+            )
+            StatReadout(
+                label = "Thermal",
+                value = thermal.level.label,
+                modifier = Modifier.weight(1f),
+            )
+            StatReadout(
+                label = "Health",
+                value = battery.healthLabel,
+                modifier = Modifier.weight(1f),
+            )
+            StatReadout(
+                label = "Voltage",
+                value = voltageText,
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(BoostXShapeTokens.GainBannerShape)
+                .background(if (isWarningState) BoostXColors.WarningSoft else colors.surface3)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isWarningState) {
+                Icon(
+                    imageVector = Icons.Rounded.WarningAmber,
+                    contentDescription = null,
+                    tint = colors.warning,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            Text(
+                text = recommendation,
+                style = textStyles.caption.copy(color = colors.textPrimary),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PrivacyDiagnosticsCard(
+    analyticsEnabled: Boolean,
+    onToggleAnalytics: (Boolean) -> Unit,
+) {
+    val textStyles = BoostXTheme.textStyles
+
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.tools_analytics_title),
+                    style = textStyles.cardTitle,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.tools_analytics_desc),
+                    style = textStyles.caption,
+                )
+            }
+            BoostXSwitch(
+                checked = analyticsEnabled,
+                onCheckedChange = onToggleAnalytics,
+                contentDescription = stringResource(R.string.tools_analytics_title),
+            )
+        }
     }
 }

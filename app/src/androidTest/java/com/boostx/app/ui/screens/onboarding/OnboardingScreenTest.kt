@@ -3,6 +3,8 @@ package com.boostx.app.ui.screens.onboarding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -114,8 +116,9 @@ class OnboardingScreenTest {
         composeRule.onNodeWithText("Turn on in settings").assertIsDisplayed()
 
         // Verify bottom permission card is present in LazyColumn
-        composeRule.onNode(hasScrollAction())
-            .performScrollToNode(hasText("Foreground service"))
+        composeRule.onNode(
+            hasScrollAction().and(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)),
+        ).performScrollToNode(hasText("Foreground service"))
         composeRule.onNodeWithText("Foreground service").assertIsDisplayed()
 
         composeRule.onNodeWithText("Continue to BoostX").performClick()

@@ -1,7 +1,6 @@
 package com.boostx.app.data.source
 
 import android.annotation.SuppressLint
-import android.app.GameManager
 import android.app.usage.StorageStatsManager
 import android.content.Context
 import android.content.Intent
@@ -138,34 +137,11 @@ class ToolsSystemSource @Inject constructor(
 
     suspend fun readGameModes(games: List<Game>): List<GameModeInfo> = withContext(Dispatchers.IO) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@withContext emptyList()
-        val gameManager = context.getSystemService(GameManager::class.java)
-
         games.map { game ->
-            val modeLabel = if (gameManager == null) {
-                "Unavailable"
-            } else {
-                val queried = runCatching {
-                    val method = GameManager::class.java.getMethod(
-                        "getGameMode",
-                        String::class.java,
-                    )
-                    method.invoke(gameManager, game.packageName) as? Int
-                }.getOrNull()
-
-                when {
-                    queried == GameManager.GAME_MODE_PERFORMANCE -> "Performance"
-                    queried == GameManager.GAME_MODE_BATTERY -> "Battery"
-                    queried == GameManager.GAME_MODE_STANDARD -> "Standard"
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-                        queried == GameManager.GAME_MODE_CUSTOM -> "Custom"
-                    queried == GameManager.GAME_MODE_UNSUPPORTED -> "Unsupported"
-                    else -> "Managed by system"
-                }
-            }
             GameModeInfo(
                 packageName = game.packageName,
                 name = game.name,
-                modeLabel = modeLabel,
+                modeLabel = "Managed by Android Game Settings",
             )
         }
     }

@@ -1,6 +1,8 @@
 package com.boostx.app.ui.screens.library;
 
 import com.boostx.app.data.source.AppIconSource;
+import com.boostx.app.domain.analytics.AnalyticsTracker;
+import com.boostx.app.domain.repository.AppPreferencesRepository;
 import com.boostx.app.domain.repository.DeviceTelemetryRepository;
 import com.boostx.app.domain.repository.GameRepository;
 import com.boostx.app.domain.repository.InstalledAppsRepository;
@@ -37,6 +39,10 @@ public final class LibraryViewModel_Factory implements Factory<LibraryViewModel>
 
   private final Provider<ProfileRepository> profileRepositoryProvider;
 
+  private final Provider<AppPreferencesRepository> appPreferencesRepositoryProvider;
+
+  private final Provider<AnalyticsTracker> analyticsTrackerProvider;
+
   private final Provider<DeviceTelemetryRepository> telemetryRepositoryProvider;
 
   private final Provider<MemoryRepository> memoryRepositoryProvider;
@@ -53,6 +59,8 @@ public final class LibraryViewModel_Factory implements Factory<LibraryViewModel>
 
   private LibraryViewModel_Factory(Provider<GameRepository> gameRepositoryProvider,
       Provider<ProfileRepository> profileRepositoryProvider,
+      Provider<AppPreferencesRepository> appPreferencesRepositoryProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider,
       Provider<DeviceTelemetryRepository> telemetryRepositoryProvider,
       Provider<MemoryRepository> memoryRepositoryProvider,
       Provider<InstalledAppsRepository> installedAppsRepositoryProvider,
@@ -62,6 +70,8 @@ public final class LibraryViewModel_Factory implements Factory<LibraryViewModel>
       Provider<AppIconSource> appIconSourceProvider) {
     this.gameRepositoryProvider = gameRepositoryProvider;
     this.profileRepositoryProvider = profileRepositoryProvider;
+    this.appPreferencesRepositoryProvider = appPreferencesRepositoryProvider;
+    this.analyticsTrackerProvider = analyticsTrackerProvider;
     this.telemetryRepositoryProvider = telemetryRepositoryProvider;
     this.memoryRepositoryProvider = memoryRepositoryProvider;
     this.installedAppsRepositoryProvider = installedAppsRepositoryProvider;
@@ -73,11 +83,13 @@ public final class LibraryViewModel_Factory implements Factory<LibraryViewModel>
 
   @Override
   public LibraryViewModel get() {
-    return newInstance(gameRepositoryProvider.get(), profileRepositoryProvider.get(), telemetryRepositoryProvider.get(), memoryRepositoryProvider.get(), installedAppsRepositoryProvider.get(), scanGamesUseCaseProvider.get(), getInstalledAppsUseCaseProvider.get(), toggleLibraryGameUseCaseProvider.get(), appIconSourceProvider.get());
+    return newInstance(gameRepositoryProvider.get(), profileRepositoryProvider.get(), appPreferencesRepositoryProvider.get(), analyticsTrackerProvider.get(), telemetryRepositoryProvider.get(), memoryRepositoryProvider.get(), installedAppsRepositoryProvider.get(), scanGamesUseCaseProvider.get(), getInstalledAppsUseCaseProvider.get(), toggleLibraryGameUseCaseProvider.get(), appIconSourceProvider.get());
   }
 
   public static LibraryViewModel_Factory create(Provider<GameRepository> gameRepositoryProvider,
       Provider<ProfileRepository> profileRepositoryProvider,
+      Provider<AppPreferencesRepository> appPreferencesRepositoryProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider,
       Provider<DeviceTelemetryRepository> telemetryRepositoryProvider,
       Provider<MemoryRepository> memoryRepositoryProvider,
       Provider<InstalledAppsRepository> installedAppsRepositoryProvider,
@@ -85,14 +97,15 @@ public final class LibraryViewModel_Factory implements Factory<LibraryViewModel>
       Provider<GetInstalledAppsUseCase> getInstalledAppsUseCaseProvider,
       Provider<ToggleLibraryGameUseCase> toggleLibraryGameUseCaseProvider,
       Provider<AppIconSource> appIconSourceProvider) {
-    return new LibraryViewModel_Factory(gameRepositoryProvider, profileRepositoryProvider, telemetryRepositoryProvider, memoryRepositoryProvider, installedAppsRepositoryProvider, scanGamesUseCaseProvider, getInstalledAppsUseCaseProvider, toggleLibraryGameUseCaseProvider, appIconSourceProvider);
+    return new LibraryViewModel_Factory(gameRepositoryProvider, profileRepositoryProvider, appPreferencesRepositoryProvider, analyticsTrackerProvider, telemetryRepositoryProvider, memoryRepositoryProvider, installedAppsRepositoryProvider, scanGamesUseCaseProvider, getInstalledAppsUseCaseProvider, toggleLibraryGameUseCaseProvider, appIconSourceProvider);
   }
 
   public static LibraryViewModel newInstance(GameRepository gameRepository,
-      ProfileRepository profileRepository, DeviceTelemetryRepository telemetryRepository,
+      ProfileRepository profileRepository, AppPreferencesRepository appPreferencesRepository,
+      AnalyticsTracker analyticsTracker, DeviceTelemetryRepository telemetryRepository,
       MemoryRepository memoryRepository, InstalledAppsRepository installedAppsRepository,
       ScanGamesUseCase scanGamesUseCase, GetInstalledAppsUseCase getInstalledAppsUseCase,
       ToggleLibraryGameUseCase toggleLibraryGameUseCase, AppIconSource appIconSource) {
-    return new LibraryViewModel(gameRepository, profileRepository, telemetryRepository, memoryRepository, installedAppsRepository, scanGamesUseCase, getInstalledAppsUseCase, toggleLibraryGameUseCase, appIconSource);
+    return new LibraryViewModel(gameRepository, profileRepository, appPreferencesRepository, analyticsTracker, telemetryRepository, memoryRepository, installedAppsRepository, scanGamesUseCase, getInstalledAppsUseCase, toggleLibraryGameUseCase, appIconSource);
   }
 }

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.boostx.app.ui.screens.memory.KeepAppsViewModelTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:52.739Z" hostname="pop-os" time="0.084">
+<testsuite name="com.boostx.app.ui.screens.memory.KeepAppsViewModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-30T09:02:46.058Z" hostname="pop-os" time="0.09">
   <properties/>
-  <testcase name="init_prefillsDefaultKeepAppsFiltersSystemAppsAndCountsProtected" classname="com.boostx.app.ui.screens.memory.KeepAppsViewModelTest" time="0.068"/>
+  <testcase name="init_prefillsDefaultKeepAppsFiltersSystemAppsAndCountsProtected" classname="com.boostx.app.ui.screens.memory.KeepAppsViewModelTest" time="0.063"/>
+  <testcase name="init_excludesBuiltInProtectedUserAppsSuchAsAccessibilityOrLauncher" classname="com.boostx.app.ui.screens.memory.KeepAppsViewModelTest" time="0.011"/>
   <testcase name="toggleAndSearch_updatesPersistenceProtectedCountAndFilteredApps" classname="com.boostx.app.ui.screens.memory.KeepAppsViewModelTest" time="0.016"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

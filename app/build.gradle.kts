@@ -20,7 +20,7 @@ android {
 
     defaultConfig {
         applicationId = "com.boostx.app"
-        minSdk = 26
+        minSdk = 29
         targetSdk = 36
         versionCode = 2
         versionName = "1.1.0"
@@ -139,6 +139,7 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
 
+    implementation(platform(libs.kotlinx.serialization.bom))
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.haze)
@@ -152,6 +153,7 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(platform(libs.kotlinx.serialization.bom))
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

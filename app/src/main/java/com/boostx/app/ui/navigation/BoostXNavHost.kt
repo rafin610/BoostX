@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -57,6 +58,7 @@ import com.boostx.app.ui.screens.stats.StatsScreen
 import com.boostx.app.ui.screens.stats.StatsViewModel
 import com.boostx.app.ui.screens.tools.ToolsScreen
 import com.boostx.app.ui.screens.tools.ToolsViewModel
+import com.boostx.app.ui.theme.BoostXTheme
 import com.boostx.app.util.BoostXPermission
 import com.boostx.app.util.PermissionUtils
 import dev.chrisbanes.haze.hazeSource
@@ -78,6 +80,7 @@ fun BoostXNavHost() {
 
     var replayOnboardingStartPage by rememberSaveable { mutableStateOf<Int?>(null) }
     var notificationRuntimePrompted by rememberSaveable { mutableStateOf(false) }
+    var lastLoggedScreen by rememberSaveable { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
     val notificationLauncher = rememberLauncherForActivityResult(
@@ -89,58 +92,90 @@ fun BoostXNavHost() {
         onboardingViewModel.onNotificationsPromptFinished()
     }
 
-    BoostXBackdrop { hazeState ->
-        when {
-            onboardingCompleted == null -> {
-                Box(modifier = Modifier.fillMaxSize())
-            }
+    val onAllowOnboardingPermission: (BoostXPermission) -> Unit = { permission ->
+        val isSkippedItem = onboardingUiState.permissions
+            .firstOrNull { it.permission == permission }
+            ?.isSkipped == true
+        if (
+            permission == BoostXPermission.NOTIFICATIONS &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !notificationRuntimePrompted &&
+            !isSkippedItem &&
+            !PermissionUtils.isGranted(context, BoostXPermission.NOTIFICATIONS)
+        ) {
+            notificationRuntimePrompted = true
+            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            onboardingViewModel.onAllowClicked(permission)
+        }
+    }
 
-            onboardingCompleted == false || replayOnboardingStartPage != null -> {
-                val isReplay = replayOnboardingStartPage != null
-                BackHandler(enabled = isReplay) {
-                    replayOnboardingStartPage = null
+    BoostXBackdrop { hazeState ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            when (onboardingCompleted) {
+                null -> Unit
+
+                false -> {
+                    LaunchedEffect(onboardingCompleted) {
+                        if (lastLoggedScreen != "onboarding") {
+                            lastLoggedScreen = "onboarding"
+                            onboardingViewModel.logScreenView("onboarding", "OnboardingScreen")
+                        }
+                    }
+
+                    OnboardingScreen(
+                        uiState = onboardingUiState,
+                        initialPage = 0,
+                        isReplayMode = false,
+                        onRefreshPermissions = onboardingViewModel::refreshPermissions,
+                        onAllowPermission = onAllowOnboardingPermission,
+                        onSkipPermission = onboardingViewModel::skipPermission,
+                        onComplete = onboardingViewModel::completeOnboarding,
+                    )
                 }
 
-                OnboardingScreen(
-                    uiState = onboardingUiState,
-                    initialPage = replayOnboardingStartPage ?: 0,
-                    isReplayMode = isReplay,
-                    onRefreshPermissions = onboardingViewModel::refreshPermissions,
-                    onAllowPermission = { permission ->
-                        val isSkippedItem = onboardingUiState.permissions
-                            .firstOrNull { it.permission == permission }
-                            ?.isSkipped == true
-                        if (
-                            permission == BoostXPermission.NOTIFICATIONS &&
-                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            !notificationRuntimePrompted &&
-                            !isSkippedItem &&
-                            !PermissionUtils.isGranted(context, BoostXPermission.NOTIFICATIONS)
-                        ) {
-                            notificationRuntimePrompted = true
-                            notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else {
-                            onboardingViewModel.onAllowClicked(permission)
-                        }
-                    },
-                    onSkipPermission = onboardingViewModel::skipPermission,
-                    onComplete = {
-                        if (isReplay) {
-                            replayOnboardingStartPage = null
-                        } else {
-                            onboardingViewModel.completeOnboarding()
-                        }
-                    },
-                )
-            }
+                true -> {
+                    BoostXMainShell(
+                        hazeState = hazeState,
+                        isOverlayOpen = replayOnboardingStartPage != null,
+                        onOpenOnboardingPage = { startPage ->
+                            replayOnboardingStartPage = startPage
+                        },
+                        onRouteChanged = { route ->
+                            if (lastLoggedScreen != route) {
+                                lastLoggedScreen = route
+                                onboardingViewModel.logScreenView(route, "BoostXMainShell")
+                            }
+                        },
+                    )
 
-            else -> {
-                BoostXMainShell(
-                    hazeState = hazeState,
-                    onOpenOnboardingPage = { startPage ->
-                        replayOnboardingStartPage = startPage
-                    },
-                )
+                    if (replayOnboardingStartPage != null) {
+                        BackHandler {
+                            replayOnboardingStartPage = null
+                        }
+                        LaunchedEffect(replayOnboardingStartPage) {
+                            if (lastLoggedScreen != "onboarding_replay") {
+                                lastLoggedScreen = "onboarding_replay"
+                                onboardingViewModel.logScreenView("onboarding_replay", "OnboardingScreen")
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(BoostXTheme.colors.background),
+                        ) {
+                            OnboardingScreen(
+                                uiState = onboardingUiState,
+                                initialPage = replayOnboardingStartPage ?: 0,
+                                isReplayMode = true,
+                                onRefreshPermissions = onboardingViewModel::refreshPermissions,
+                                onAllowPermission = onAllowOnboardingPermission,
+                                onSkipPermission = onboardingViewModel::skipPermission,
+                                onComplete = { replayOnboardingStartPage = null },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -149,11 +184,19 @@ fun BoostXNavHost() {
 @Composable
 private fun BoostXMainShell(
     hazeState: dev.chrisbanes.haze.HazeState,
+    isOverlayOpen: Boolean,
     onOpenOnboardingPage: (Int) -> Unit,
+    onRouteChanged: (String) -> Unit,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: BoostXRoute.Library.route
+
+    LaunchedEffect(currentRoute, isOverlayOpen) {
+        if (!isOverlayOpen) {
+            onRouteChanged(currentRoute)
+        }
+    }
 
     val navItems = listOf(
         GlassNavItem(
@@ -332,6 +375,7 @@ private fun BoostXMainShell(
                     onRecordShortcut = toolsViewModel::onRecordShortcut,
                     onOpenPermissionsChecklist = { onOpenOnboardingPage(3) },
                     onReplayOnboarding = { onOpenOnboardingPage(0) },
+                    onToggleAnalyticsEnabled = toolsViewModel::onToggleAnalyticsEnabled,
                 )
             }
 
@@ -359,8 +403,28 @@ private fun BoostXMainShell(
                     onToggleShizukuMode = memoryViewModel::onToggleShizukuMode,
                     onRequestShizukuPermission = memoryViewModel::onRequestShizukuPermission,
                     onOpenShizukuApp = memoryViewModel::onOpenShizukuApp,
+                    onOpenDeveloperSettings = {
+                        if (!PermissionUtils.openDeveloperSettings(context)) {
+                            Toast.makeText(
+                                context,
+                                "Developer options are unavailable on this device.",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
                     onRefreshShizukuAndTopUsers = memoryViewModel::onRefreshShizukuAndTopUsers,
                     onCloseTopMemoryUser = memoryViewModel::onCloseTopMemoryUser,
+                    onToggleKeepApp = memoryViewModel::onToggleKeepApp,
+                    onRefreshRecentApps = memoryViewModel::onRefreshRecentApps,
+                    onOpenAppSettings = { pkg ->
+                        if (!PermissionUtils.openAppDetailsSettings(context, pkg)) {
+                            Toast.makeText(
+                                context,
+                                "Could not open app settings.",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
                 )
             }
 

@@ -2,14 +2,19 @@ package com.boostx.app.ui.screens.tools
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
+import com.boostx.app.domain.model.BatterySnapshot
 import com.boostx.app.domain.model.ConnectionTestResult
 import com.boostx.app.domain.model.GameModeInfo
 import com.boostx.app.domain.model.GameStorageInfo
 import com.boostx.app.domain.model.LiveNetworkStats
+import com.boostx.app.domain.model.ThermalSnapshot
 
 @Immutable
 data class ToolsUiState(
     val liveNetwork: LiveNetworkStats = LiveNetworkStats.Empty,
+    val battery: BatterySnapshot = BatterySnapshot.Empty,
+    val thermal: ThermalSnapshot = ThermalSnapshot.Empty,
+    val analyticsEnabled: Boolean = true,
     val isTestingConnection: Boolean = false,
     val lastConnectionTest: ConnectionTestResult? = null,
     val usageAccessGranted: Boolean = true,

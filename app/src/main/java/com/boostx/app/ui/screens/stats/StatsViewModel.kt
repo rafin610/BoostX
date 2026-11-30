@@ -1,6 +1,5 @@
 package com.boostx.app.ui.screens.stats
 
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boostx.app.data.source.AppIconLoader
@@ -18,12 +17,10 @@ import java.time.format.TextStyle
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToLong
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -33,8 +30,6 @@ class StatsViewModel @Inject constructor(
     memoryRepository: MemoryRepository,
     private val appIconLoader: AppIconLoader,
 ) : ViewModel() {
-
-    private val iconsMap = MutableStateFlow<Map<String, ImageBitmap>>(emptyMap())
 
     private val sessionsAndGamesFlow = combine(
         sessionRepository.observeAllSessions(),
@@ -46,13 +41,12 @@ class StatsViewModel @Inject constructor(
     val uiState: StateFlow<StatsUiState> = combine(
         sessionsAndGamesFlow,
         memoryRepository.observeAllSessionMemorySamples(),
-        iconsMap,
-    ) { (sessions, games), allSamples, icons ->
+        appIconLoader.observeCacheUpdates(),
+    ) { (sessions, games), allSamples, _ ->
         buildStatsUiState(
             sessions = sessions,
             games = games,
             samplesBySessionId = allSamples.groupBy { it.sessionId },
-            icons = icons,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -61,7 +55,6 @@ class StatsViewModel @Inject constructor(
             sessions = emptyList(),
             games = emptyList(),
             samplesBySessionId = emptyMap(),
-            icons = emptyMap(),
         ),
     )
 
@@ -69,12 +62,7 @@ class StatsViewModel @Inject constructor(
         viewModelScope.launch {
             sessionsAndGamesFlow.collect { (sessions, games) ->
                 val packages = (sessions.map { it.packageName } + games.map { it.packageName }).distinct()
-                val current = iconsMap.value
-                packages.filter { it !in current }.forEach { pkg ->
-                    appIconLoader.loadIcon(pkg)?.let { bitmap ->
-                        iconsMap.update { existing -> existing + (pkg to bitmap) }
-                    }
-                }
+                appIconLoader.preloadIcons(packages)
             }
         }
     }
@@ -83,7 +71,6 @@ class StatsViewModel @Inject constructor(
         sessions: List<Session>,
         games: List<Game>,
         samplesBySessionId: Map<Long, List<SessionMemorySample>>,
-        icons: Map<String, ImageBitmap>,
     ): StatsUiState {
         val validTemps = sessions.map { it.avgTempC }.filter { it > 0f }
         val avgTemp = if (validTemps.isNotEmpty()) {
@@ -156,7 +143,7 @@ class StatsViewModel @Inject constructor(
                 } else {
                     0f
                 },
-                icon = icons[pkg] ?: appIconLoader.getCachedIcon(pkg),
+                icon = appIconLoader.getCachedIcon(pkg),
             )
         }
 
@@ -174,7 +161,7 @@ class StatsViewModel @Inject constructor(
                     batteryDropPercent = session.batteryDropPercent,
                     memoryFreedMb = session.memoryFreedMb,
                     memorySamples = samplesBySessionId[session.id].orEmpty().sortedBy { it.tOffsetSec },
-                    icon = icons[session.packageName] ?: appIconLoader.getCachedIcon(session.packageName),
+                    icon = appIconLoader.getCachedIcon(session.packageName),
                 )
             }
 

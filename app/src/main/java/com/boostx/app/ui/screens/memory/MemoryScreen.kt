@@ -95,8 +95,12 @@ fun MemoryScreen(
     onToggleShizukuMode: (Boolean) -> Unit = {},
     onRequestShizukuPermission: () -> Unit = {},
     onOpenShizukuApp: () -> Unit = {},
+    onOpenDeveloperSettings: () -> Unit = {},
     onRefreshShizukuAndTopUsers: () -> Unit = {},
     onCloseTopMemoryUser: (String) -> Unit = {},
+    onToggleKeepApp: (String, Boolean) -> Unit = { _, _ -> },
+    onRefreshRecentApps: () -> Unit = {},
+    onOpenAppSettings: (String) -> Unit = {},
 ) {
     val colors = BoostXTheme.colors
     val textStyles = BoostXTheme.textStyles
@@ -228,6 +232,29 @@ fun MemoryScreen(
                     }
                 }
 
+                uiState.cleanupErrorMessage?.let { errorMsg ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(BoostXShapeTokens.GainBannerShape)
+                            .background(BoostXColors.WarningSoft)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.WarningAmber,
+                            contentDescription = null,
+                            tint = colors.warning,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = errorMsg,
+                            style = textStyles.caption.copy(color = colors.textPrimary),
+                        )
+                    }
+                }
+
                 uiState.lastCleanupResult?.let { result ->
                     CleanupResultCard(result = result)
                 }
@@ -308,6 +335,7 @@ fun MemoryScreen(
                         errorMessage = uiState.topMemoryUsersError,
                         onToggleEnabled = onToggleShizukuMode,
                         onOpenShizukuApp = onOpenShizukuApp,
+                        onOpenDeveloperSettings = onOpenDeveloperSettings,
                         onRequestPermission = onRequestShizukuPermission,
                         onRefresh = onRefreshShizukuAndTopUsers,
                     )
@@ -453,7 +481,11 @@ fun MemoryScreen(
         }
 
         item(key = "session_timeline_card") {
-            Box(modifier = Modifier.centeredContentColumn()) {
+            Box(
+                modifier = Modifier
+                    .centeredContentColumn()
+                    .padding(bottom = 24.dp),
+            ) {
                 if (uiState.lastSessionSamples.isEmpty()) {
                     GlassCard(modifier = Modifier.fillMaxWidth()) {
                         Text(
@@ -463,6 +495,124 @@ fun MemoryScreen(
                     }
                 } else {
                     SessionMemoryTimelineCard(samples = uiState.lastSessionSamples)
+                }
+            }
+        }
+
+        // 8. Shizuku-free native Recent app activity (via UsageStatsManager)
+        item(key = "recent_activity_header") {
+            Row(
+                modifier = Modifier
+                    .centeredContentColumn()
+                    .padding(bottom = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.memory_recent_activity),
+                    style = textStyles.sectionTitle,
+                    modifier = Modifier.weight(1f),
+                )
+                if (uiState.usageAccessGranted) {
+                    GhostButton(
+                        text = "Refresh",
+                        leadingIcon = Icons.Rounded.Refresh,
+                        enabled = !uiState.isLoadingRecentApps,
+                        onClick = onRefreshRecentApps,
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+            }
+        }
+
+        when {
+            !uiState.usageAccessGranted -> {
+                item(key = "recent_activity_usage_prompt") {
+                    Box(modifier = Modifier.centeredContentColumn()) {
+                        GlassCard(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = stringResource(R.string.memory_recent_activity_usage_prompt),
+                                style = textStyles.body.copy(color = colors.textPrimary),
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            GhostButton(
+                                text = stringResource(R.string.action_turn_on_in_settings),
+                                onClick = onOpenUsageAccessSettings,
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            uiState.isLoadingRecentApps && uiState.recentAppUsages.isEmpty() -> {
+                item(key = "recent_activity_loading") {
+                    Box(modifier = Modifier.centeredContentColumn()) {
+                        GlassCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentPadding = PaddingValues(14.dp),
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                CircularProgressIndicator(
+                                    color = colors.accent,
+                                    strokeWidth = 2.5.dp,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = "Reading recent app activity…",
+                                    style = textStyles.caption.copy(color = colors.textPrimary),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            uiState.recentAppUsages.isEmpty() -> {
+                item(key = "recent_activity_empty") {
+                    Box(modifier = Modifier.centeredContentColumn()) {
+                        GlassCard(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = stringResource(R.string.memory_recent_activity_empty),
+                                style = textStyles.body.copy(color = colors.textMuted),
+                            )
+                        }
+                    }
+                }
+            }
+
+            else -> {
+                item(key = "recent_activity_desc") {
+                    Box(
+                        modifier = Modifier
+                            .centeredContentColumn()
+                            .padding(bottom = 10.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.memory_recent_activity_desc),
+                            style = textStyles.caption,
+                        )
+                    }
+                }
+
+                items(
+                    items = uiState.recentAppUsages,
+                    key = { "recent_app_${it.packageName}" },
+                ) { appUsage ->
+                    Box(
+                        modifier = Modifier
+                            .centeredContentColumn()
+                            .padding(bottom = 8.dp),
+                    ) {
+                        RecentAppUsageRow(
+                            item = appUsage,
+                            onToggleKeep = { keep -> onToggleKeepApp(appUsage.packageName, keep) },
+                            onOpenAppSettings = { onOpenAppSettings(appUsage.packageName) },
+                        )
+                    }
                 }
             }
         }
@@ -637,10 +787,16 @@ private fun CleanupResultCard(result: CleanupResult) {
         result.freedMb == 0L -> "Freed 0 MB"
         else -> "Freed ${result.freedMb} MB"
     }
-    val closedHeadline = if (result.killedCount == 1) {
-        "Closed 1 app"
-    } else {
-        "Closed ${result.killedCount} apps"
+    val closedHeadline = when {
+        result.androidBackgroundKillRestricted -> {
+            if (result.killedCount == 1) {
+                "1 app closed · Restricted"
+            } else {
+                "${result.killedCount} apps closed · Restricted"
+            }
+        }
+        result.killedCount == 1 -> "Closed 1 app"
+        else -> "Closed ${result.killedCount} apps"
     }
     val beforeAfterText = "${FormatUtils.formatMemoryAmountMb(result.availableBeforeMb)} → ${
         FormatUtils.formatMemoryAmountMb(result.availableAfterMb)
@@ -1052,6 +1208,7 @@ private fun ShizukuModeControlCard(
     errorMessage: String?,
     onToggleEnabled: (Boolean) -> Unit,
     onOpenShizukuApp: () -> Unit,
+    onOpenDeveloperSettings: () -> Unit,
     onRequestPermission: () -> Unit,
     onRefresh: () -> Unit,
 ) {
@@ -1130,6 +1287,18 @@ private fun ShizukuModeControlCard(
                     text = stringResource(R.string.memory_shizuku_step_allow),
                     style = textStyles.caption.copy(color = colors.textPrimary),
                 )
+                Text(
+                    text = stringResource(R.string.memory_shizuku_step_wireless),
+                    style = textStyles.caption,
+                )
+            }
+
+            if (actionMessage != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = actionMessage,
+                    style = textStyles.captionMedium.copy(color = colors.accentChipText),
+                )
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -1167,6 +1336,18 @@ private fun ShizukuModeControlCard(
                     text = "Refresh status",
                     leadingIcon = Icons.Rounded.Refresh,
                     onClick = onRefresh,
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                )
+            }
+
+            if (
+                availability == ShizukuAvailability.NOT_INSTALLED ||
+                availability == ShizukuAvailability.NOT_RUNNING
+            ) {
+                Spacer(modifier = Modifier.height(8.dp))
+                GhostButton(
+                    text = stringResource(R.string.memory_shizuku_developer_options),
+                    onClick = onOpenDeveloperSettings,
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                 )
             }
@@ -1267,6 +1448,84 @@ private fun TopMemoryUserRow(
                 onClick = onCloseClick,
                 contentDescription = "Close ${item.appName}",
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecentAppUsageRow(
+    item: RecentAppUsageUiItem,
+    onToggleKeep: (Boolean) -> Unit,
+    onOpenAppSettings: () -> Unit,
+) {
+    val textStyles = BoostXTheme.textStyles
+    val colors = BoostXTheme.colors
+
+    val lastUsedText = if (item.lastUsedAtMs > 0L) {
+        FormatUtils.formatRelativeCleanupTime(item.lastUsedAtMs)
+    } else {
+        "Not recorded"
+    }
+    val fgText = if (item.totalTimeInForegroundMs > 0L) {
+        FormatUtils.formatDurationShort(item.totalTimeInForegroundMs) + " today"
+    } else {
+        "Background"
+    }
+    val subtitle = buildString {
+        append(lastUsedText)
+        append(" · ")
+        append(fgText)
+        if (item.isRecentlyActive) {
+            append(" · ")
+            append(stringResource(R.string.memory_active_now))
+        }
+    }
+
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        cornerRadius = 20.dp,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GameTile(
+                name = item.appName,
+                packageName = item.packageName,
+                iconBitmap = item.icon,
+                size = 42.dp,
+                cornerRadius = BoostXShapeTokens.GameTileRadius,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.appName,
+                    style = textStyles.cardTitle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = textStyles.caption.tabular().copy(
+                        color = if (item.isRecentlyActive) colors.accentChipText else colors.textMuted,
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            GhostButton(
+                text = stringResource(R.string.memory_app_info),
+                onClick = onOpenAppSettings,
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+            )
+            BoostXSwitch(
+                checked = item.isProtected,
+                onCheckedChange = onToggleKeep,
+                contentDescription = "Keep ${item.appName} running",
             )
         }
     }

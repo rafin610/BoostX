@@ -33,6 +33,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.graphics.createBitmap
 import com.boostx.app.R
+import com.boostx.app.domain.analytics.AnalyticsTracker
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import java.io.FileOutputStream
@@ -40,6 +41,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,12 +49,16 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 @AndroidEntryPoint
 class ScreenCaptureService : Service() {
 
     @Inject
     lateinit var captureStateHolder: CaptureStateHolder
+
+    @Inject
+    lateinit var analyticsTracker: AnalyticsTracker
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -131,6 +137,7 @@ class ScreenCaptureService : Service() {
         }.getOrNull()
 
         if (projection == null) {
+            analyticsTracker.logNonFatalError("screen_capture", "null_projection")
             Toast.makeText(this, "Screen capture could not start.", Toast.LENGTH_SHORT).show()
             stopAllCapture(showToast = false)
             return
@@ -154,8 +161,17 @@ class ScreenCaptureService : Service() {
         density: Int,
     ) {
         serviceScope.launch {
-            delay(250L)
-            val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+            val frameReady = CompletableDeferred<Unit>()
+            val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2).apply {
+                setOnImageAvailableListener(
+                    {
+                        if (!frameReady.isCompleted) {
+                            frameReady.complete(Unit)
+                        }
+                    },
+                    mainHandler,
+                )
+            }
             imageReader = reader
 
             virtualDisplay = runCatching {
@@ -172,6 +188,7 @@ class ScreenCaptureService : Service() {
             }.getOrNull()
 
             if (virtualDisplay == null) {
+                analyticsTracker.logNonFatalError("screen_capture", "virtual_display_null")
                 Toast.makeText(
                     this@ScreenCaptureService,
                     "Could not capture screen frame.",
@@ -181,16 +198,17 @@ class ScreenCaptureService : Service() {
                 return@launch
             }
 
-            delay(220L)
+            withTimeoutOrNull(1_500L) { frameReady.await() }
+            delay(80L)
             val saved = withContext(Dispatchers.IO) {
                 val image = runCatching { reader.acquireLatestImage() }.getOrNull()
                     ?: return@withContext false
                 try {
                     val plane = image.planes[0]
                     val buffer = plane.buffer
-                    val pixelStride = plane.pixelStride
+                    val pixelStride = plane.pixelStride.coerceAtLeast(1)
                     val rowStride = plane.rowStride
-                    val rowPadding = rowStride - pixelStride * width
+                    val rowPadding = (rowStride - pixelStride * width).coerceAtLeast(0)
                     val paddedBitmap = createBitmap(
                         width = width + rowPadding / pixelStride,
                         height = height,
@@ -209,6 +227,11 @@ class ScreenCaptureService : Service() {
                 }
             }
 
+            if (saved) {
+                analyticsTracker.logFeatureUsed("screenshot_captured")
+            } else {
+                analyticsTracker.logNonFatalError("screen_capture", "screenshot_save_failed")
+            }
             Toast.makeText(
                 this@ScreenCaptureService,
                 if (saved) "Screenshot saved" else "Could not save screenshot",
@@ -301,6 +324,7 @@ class ScreenCaptureService : Service() {
         }
 
         captureStateHolder.setRecording(true)
+        analyticsTracker.logFeatureUsed("screen_recording_started")
         Toast.makeText(this, "Recording started", Toast.LENGTH_SHORT).show()
     }
 
@@ -348,8 +372,7 @@ class ScreenCaptureService : Service() {
         }
     }
 
-    private fun stopAllCapture(showToast: Boolean) {
-        val wasRecording = captureStateHolder.isRecording.value
+    private fun releaseCaptureResources() {
         captureStateHolder.setRecording(false)
 
         mediaRecorder?.let { recorder ->
@@ -381,7 +404,10 @@ class ScreenCaptureService : Service() {
         virtualDisplay?.let { runCatching { it.release() } }
         virtualDisplay = null
 
-        imageReader?.let { runCatching { it.close() } }
+        imageReader?.let {
+            runCatching { it.setOnImageAvailableListener(null, null) }
+            runCatching { it.close() }
+        }
         imageReader = null
 
         mediaProjection?.let { projection ->
@@ -389,6 +415,11 @@ class ScreenCaptureService : Service() {
             runCatching { projection.stop() }
         }
         mediaProjection = null
+    }
+
+    private fun stopAllCapture(showToast: Boolean) {
+        val wasRecording = captureStateHolder.isRecording.value
+        releaseCaptureResources()
 
         if (showToast && wasRecording) {
             Toast.makeText(this, "Screen recording saved", Toast.LENGTH_SHORT).show()
@@ -451,7 +482,7 @@ class ScreenCaptureService : Service() {
     }
 
     override fun onDestroy() {
-        captureStateHolder.setRecording(false)
+        releaseCaptureResources()
         serviceScope.cancel()
         super.onDestroy()
     }

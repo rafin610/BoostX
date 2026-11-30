@@ -7,4 +7,11 @@
 -keep class com.boostx.app.service.CaptureShortcutActivity { <init>(); }
 -keep class com.boostx.app.service.ScreenCaptureService { <init>(); }
 -keep class com.boostx.app.service.SessionMonitorService { <init>(); }
+-keep class com.google.android.gms.common.api.GoogleApiActivity { <init>(); }
+-keep class com.google.android.gms.measurement.AppMeasurementJobService { <init>(); }
+-keep class com.google.android.gms.measurement.AppMeasurementReceiver { <init>(); }
+-keep class com.google.android.gms.measurement.AppMeasurementService { <init>(); }
+-keep class com.google.android.play.core.common.PlayCoreDialogWrapperActivity { <init>(); }
+-keep class com.google.firebase.components.ComponentDiscoveryService { <init>(); }
+-keep class com.google.firebase.provider.FirebaseInitProvider { <init>(); }
 -keep class rikka.shizuku.ShizukuProvider { <init>(); }

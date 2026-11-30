@@ -50,10 +50,30 @@ class ShizukuMemoryUserService @Keep constructor() : IBoostXMemoryService.Stub()
         if (!ShizukuCommandValidator.isValidPackageName(packageName)) {
             return false
         }
-        return runAllowlistedCommand(
-            command = listOf("am", "force-stop", requireNotNull(packageName)),
+        val pkg = requireNotNull(packageName)
+
+        // Check whether any process for this package is actually running before reporting it closed.
+        val runningBefore = isPackageProcessRunning(pkg)
+        if (runningBefore == false) {
+            return false
+        }
+
+        val commandSucceeded = runAllowlistedCommand(
+            command = listOf("am", "force-stop", pkg),
             timeoutMs = ACTION_WAIT_MS,
         )
+        if (!commandSucceeded) {
+            return false
+        }
+
+        val stillRunning = isPackageProcessRunning(pkg)
+        if (stillRunning == true) {
+            runCatching { Thread.sleep(100L) }
+            if (isPackageProcessRunning(pkg) == true) {
+                return false
+            }
+        }
+        return true
     }
 
     override fun sendTrimMemory(processOrPackage: String?, level: String?): Boolean {
@@ -76,6 +96,48 @@ class ShizukuMemoryUserService @Keep constructor() : IBoostXMemoryService.Stub()
             ),
             timeoutMs = TRIM_WAIT_MS,
         )
+    }
+
+    /**
+     * Returns true if at least one process matching [packageName] or `[packageName]:*` appears
+     * in `ps -A -o NAME`, false if `ps` ran cleanly with no match, or null if `ps` failed.
+     */
+    private fun isPackageProcessRunning(packageName: String): Boolean? {
+        val process = try {
+            ProcessBuilder("ps", "-A", "-o", "NAME")
+                .redirectErrorStream(true)
+                .start()
+        } catch (_: Throwable) {
+            return null
+        }
+
+        return try {
+            var matched = false
+            BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
+                var lines = 0
+                while (lines < MAX_PS_LINES) {
+                    val line = reader.readLine() ?: break
+                    val procName = line.trim()
+                    if (procName == packageName || procName.startsWith("$packageName:")) {
+                        matched = true
+                    }
+                    lines++
+                }
+            }
+            val finished = process.waitFor(PS_WAIT_MS, TimeUnit.MILLISECONDS)
+            if (!finished) {
+                process.destroyForcibly()
+                null
+            } else if (process.exitValue() == 0) {
+                matched
+            } else {
+                null
+            }
+        } catch (_: Throwable) {
+            null
+        } finally {
+            runCatching { process.destroyForcibly() }
+        }
     }
 
     private fun runAllowlistedCommand(
@@ -116,7 +178,9 @@ class ShizukuMemoryUserService @Keep constructor() : IBoostXMemoryService.Stub()
         const val DUMPSYS_WAIT_MS = 8_000L
         const val ACTION_WAIT_MS = 3_000L
         const val TRIM_WAIT_MS = 1_500L
+        const val PS_WAIT_MS = 1_500L
         const val MAX_DUMPSYS_LINES = 25_000
+        const val MAX_PS_LINES = 4_000
         const val MAX_ACTION_OUTPUT_LINES = 64
     }
 }

@@ -1,6 +1,7 @@
 package com.boostx.app.ui.screens.profiles;
 
 import android.content.Context;
+import com.boostx.app.domain.analytics.AnalyticsTracker;
 import com.boostx.app.domain.repository.AppPreferencesRepository;
 import com.boostx.app.domain.repository.GameRepository;
 import com.boostx.app.domain.repository.MemoryRepository;
@@ -42,23 +43,27 @@ public final class ProfilesViewModel_Factory implements Factory<ProfilesViewMode
 
   private final Provider<TestConnectionUseCase> testConnectionUseCaseProvider;
 
+  private final Provider<AnalyticsTracker> analyticsTrackerProvider;
+
   private ProfilesViewModel_Factory(Provider<Context> contextProvider,
       Provider<ProfileRepository> profileRepositoryProvider,
       Provider<GameRepository> gameRepositoryProvider,
       Provider<MemoryRepository> memoryRepositoryProvider,
       Provider<AppPreferencesRepository> appPreferencesRepositoryProvider,
-      Provider<TestConnectionUseCase> testConnectionUseCaseProvider) {
+      Provider<TestConnectionUseCase> testConnectionUseCaseProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
     this.contextProvider = contextProvider;
     this.profileRepositoryProvider = profileRepositoryProvider;
     this.gameRepositoryProvider = gameRepositoryProvider;
     this.memoryRepositoryProvider = memoryRepositoryProvider;
     this.appPreferencesRepositoryProvider = appPreferencesRepositoryProvider;
     this.testConnectionUseCaseProvider = testConnectionUseCaseProvider;
+    this.analyticsTrackerProvider = analyticsTrackerProvider;
   }
 
   @Override
   public ProfilesViewModel get() {
-    return newInstance(contextProvider.get(), profileRepositoryProvider.get(), gameRepositoryProvider.get(), memoryRepositoryProvider.get(), appPreferencesRepositoryProvider.get(), testConnectionUseCaseProvider.get());
+    return newInstance(contextProvider.get(), profileRepositoryProvider.get(), gameRepositoryProvider.get(), memoryRepositoryProvider.get(), appPreferencesRepositoryProvider.get(), testConnectionUseCaseProvider.get(), analyticsTrackerProvider.get());
   }
 
   public static ProfilesViewModel_Factory create(Provider<Context> contextProvider,
@@ -66,14 +71,15 @@ public final class ProfilesViewModel_Factory implements Factory<ProfilesViewMode
       Provider<GameRepository> gameRepositoryProvider,
       Provider<MemoryRepository> memoryRepositoryProvider,
       Provider<AppPreferencesRepository> appPreferencesRepositoryProvider,
-      Provider<TestConnectionUseCase> testConnectionUseCaseProvider) {
-    return new ProfilesViewModel_Factory(contextProvider, profileRepositoryProvider, gameRepositoryProvider, memoryRepositoryProvider, appPreferencesRepositoryProvider, testConnectionUseCaseProvider);
+      Provider<TestConnectionUseCase> testConnectionUseCaseProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
+    return new ProfilesViewModel_Factory(contextProvider, profileRepositoryProvider, gameRepositoryProvider, memoryRepositoryProvider, appPreferencesRepositoryProvider, testConnectionUseCaseProvider, analyticsTrackerProvider);
   }
 
   public static ProfilesViewModel newInstance(Context context, ProfileRepository profileRepository,
       GameRepository gameRepository, MemoryRepository memoryRepository,
       AppPreferencesRepository appPreferencesRepository,
-      TestConnectionUseCase testConnectionUseCase) {
-    return new ProfilesViewModel(context, profileRepository, gameRepository, memoryRepository, appPreferencesRepository, testConnectionUseCase);
+      TestConnectionUseCase testConnectionUseCase, AnalyticsTracker analyticsTracker) {
+    return new ProfilesViewModel(context, profileRepository, gameRepository, memoryRepository, appPreferencesRepository, testConnectionUseCase, analyticsTracker);
   }
 }

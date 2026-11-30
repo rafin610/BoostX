@@ -1,15 +1,20 @@
 package com.boostx.app.ui.screens.tools
 
 import android.content.Context
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boostx.app.data.source.AppIconSource
 import com.boostx.app.data.source.ToolsSystemSource
+import com.boostx.app.domain.analytics.AnalyticsTracker
+import com.boostx.app.domain.model.BatterySnapshot
+import com.boostx.app.domain.model.ConnectionTestResult
+import com.boostx.app.domain.model.Game
 import com.boostx.app.domain.model.GameModeInfo
 import com.boostx.app.domain.model.GameStorageInfo
 import com.boostx.app.domain.model.LiveNetworkStats
 import com.boostx.app.domain.model.Profile
+import com.boostx.app.domain.model.ThermalSnapshot
+import com.boostx.app.domain.repository.AppPreferencesRepository
 import com.boostx.app.domain.repository.DeviceTelemetryRepository
 import com.boostx.app.domain.repository.GameRepository
 import com.boostx.app.domain.repository.ProfileRepository
@@ -37,7 +42,6 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -45,6 +49,8 @@ class ToolsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val gameRepository: GameRepository,
     profileRepository: ProfileRepository,
+    private val appPreferencesRepository: AppPreferencesRepository,
+    private val analyticsTracker: AnalyticsTracker,
     private val telemetryRepository: DeviceTelemetryRepository,
     private val testConnectionUseCase: TestConnectionUseCase,
     private val toolsSystemSource: ToolsSystemSource,
@@ -54,15 +60,16 @@ class ToolsViewModel @Inject constructor(
 
     private val isScreenVisible = MutableStateFlow(false)
     private val liveNetwork = MutableStateFlow(LiveNetworkStats.Empty)
+    private val batterySnapshot = MutableStateFlow(telemetryRepository.readBattery())
+    private val thermalSnapshot = MutableStateFlow(telemetryRepository.readThermal())
     private val isTestingConnection = MutableStateFlow(false)
-    private val lastConnectionTest = MutableStateFlow<com.boostx.app.domain.model.ConnectionTestResult?>(null)
+    private val lastConnectionTest = MutableStateFlow<ConnectionTestResult?>(null)
     private val storageState = MutableStateFlow<Pair<Boolean, List<GameStorageInfo>>>(true to emptyList())
     private val isLoadingStorage = MutableStateFlow(false)
     private val gameModes = MutableStateFlow<List<GameModeInfo>>(emptyList())
     private val grantedPermissionsCount = MutableStateFlow(
         PermissionUtils.countGrantedChecklistPermissions(context),
     )
-    private val iconsMap = MutableStateFlow<Map<String, ImageBitmap>>(emptyMap())
 
     private val _toasts = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val toasts: SharedFlow<String> = _toasts.asSharedFlow()
@@ -81,6 +88,14 @@ class ToolsViewModel @Inject constructor(
         Triple(live, testing, testResult)
     }
 
+    private val telemetryDiagnosticsFlow = combine(
+        batterySnapshot,
+        thermalSnapshot,
+        appPreferencesRepository.observeAnalyticsEnabled(),
+    ) { battery, thermal, analyticsEnabled ->
+        Triple(battery, thermal, analyticsEnabled)
+    }
+
     private val storageGroupFlow = combine(
         storageState,
         isLoadingStorage,
@@ -89,21 +104,31 @@ class ToolsViewModel @Inject constructor(
     }
 
     private val iconsAndPermGroupFlow = combine(
-        iconsMap,
+        gameRepository.observeGames(),
+        appIconSource.observeCacheUpdates(),
         grantedPermissionsCount,
-    ) { icons, permCount ->
+    ) { games, _, permCount ->
+        val icons = buildMap {
+            for (game in games) {
+                appIconSource.getCachedIcon(game.packageName)?.let { put(game.packageName, it) }
+            }
+            appIconSource.getCachedIcon(context.packageName)?.let { put(context.packageName, it) }
+        }
         icons to permCount
     }
 
     val uiState: StateFlow<ToolsUiState> = combine(
-        networkGroupFlow,
+        combine(networkGroupFlow, telemetryDiagnosticsFlow) { net, diag -> net to diag },
         storageGroupFlow,
         gameModes,
         captureStateHolder.isRecording,
         iconsAndPermGroupFlow,
-    ) { netGroup, storGroup, modes, isRecording, (icons, permCount) ->
+    ) { (netGroup, diagGroup), storGroup, modes, isRecording, (icons, permCount) ->
         ToolsUiState(
             liveNetwork = netGroup.first,
+            battery = diagGroup.first,
+            thermal = diagGroup.second,
+            analyticsEnabled = diagGroup.third,
             isTestingConnection = netGroup.second,
             lastConnectionTest = netGroup.third,
             usageAccessGranted = storGroup.first,
@@ -121,6 +146,8 @@ class ToolsViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
         initialValue = ToolsUiState(
+            battery = batterySnapshot.value,
+            thermal = thermalSnapshot.value,
             supportsSystemClearCache = toolsSystemSource.canClearSystemAppCaches(),
             isGameModeSupported = toolsSystemSource.isGameModeSupported(),
             grantedPermissionsCount = PermissionUtils.countGrantedChecklistPermissions(context),
@@ -129,22 +156,12 @@ class ToolsViewModel @Inject constructor(
     )
 
     init {
-        observeVisibleNetwork()
-        viewModelScope.launch {
-            gameRepository.observeGames().collect { games ->
-                refreshGamesToolsData(games)
-                val currentIcons = iconsMap.value
-                games.map { it.packageName }.filter { it !in currentIcons }.forEach { pkg ->
-                    appIconSource.loadIcon(pkg)?.let { bitmap ->
-                        iconsMap.update { existing -> existing + (pkg to bitmap) }
-                    }
-                }
-            }
-        }
+        observeVisibleTelemetry()
+        observeVisibleGamesTools()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun observeVisibleNetwork() {
+    private fun observeVisibleTelemetry() {
         viewModelScope.launch {
             isScreenVisible.flatMapLatest { visible ->
                 if (!visible) {
@@ -159,6 +176,33 @@ class ToolsViewModel @Inject constructor(
                 liveNetwork.value = stats
             }
         }
+        viewModelScope.launch {
+            isScreenVisible.flatMapLatest { visible ->
+                if (!visible) emptyFlow() else telemetryRepository.observeBattery()
+            }.collect { snap ->
+                batterySnapshot.value = snap
+            }
+        }
+        viewModelScope.launch {
+            isScreenVisible.flatMapLatest { visible ->
+                if (!visible) emptyFlow() else telemetryRepository.observeThermal()
+            }.collect { snap ->
+                thermalSnapshot.value = snap
+            }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeVisibleGamesTools() {
+        viewModelScope.launch {
+            isScreenVisible.flatMapLatest { visible ->
+                if (!visible) emptyFlow() else gameRepository.observeGames()
+            }.collect { games ->
+                refreshGamesToolsData(games)
+                val packagesToPreload = games.map { it.packageName } + context.packageName
+                appIconSource.preloadIcons(packagesToPreload)
+            }
+        }
     }
 
     fun setScreenVisible(visible: Boolean) {
@@ -170,13 +214,16 @@ class ToolsViewModel @Inject constructor(
 
     fun refreshAll() {
         grantedPermissionsCount.value = PermissionUtils.countGrantedChecklistPermissions(context)
+        batterySnapshot.value = telemetryRepository.readBattery()
+        thermalSnapshot.value = telemetryRepository.readThermal()
         viewModelScope.launch {
             val games = gameRepository.getAllGames()
             refreshGamesToolsData(games)
+            appIconSource.preloadIcons(games.map { it.packageName } + context.packageName)
         }
     }
 
-    private suspend fun refreshGamesToolsData(games: List<com.boostx.app.domain.model.Game>) {
+    private suspend fun refreshGamesToolsData(games: List<Game>) {
         isLoadingStorage.value = true
         storageState.value = toolsSystemSource.readStorageForGames(games)
         isLoadingStorage.value = false
@@ -186,8 +233,19 @@ class ToolsViewModel @Inject constructor(
         }
     }
 
+    fun onToggleAnalyticsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            appPreferencesRepository.setAnalyticsEnabled(enabled)
+            analyticsTracker.setAnalyticsEnabled(enabled)
+            if (enabled) {
+                analyticsTracker.logFeatureUsed("analytics_consent", "enabled")
+            }
+        }
+    }
+
     fun onRunNetworkTest() {
         val host = liveNetwork.value.host.ifBlank { Profile.DEFAULT_PING_HOST }
+        analyticsTracker.logFeatureUsed("network_test")
         connectionTestJob?.cancel()
         connectionTestJob = viewModelScope.launch {
             isTestingConnection.value = true
@@ -198,6 +256,7 @@ class ToolsViewModel @Inject constructor(
 
     fun onClearOrOpenStorage(packageName: String) {
         if (packageName == context.packageName) {
+            analyticsTracker.logFeatureUsed("clear_own_cache")
             viewModelScope.launch {
                 val freed = toolsSystemSource.clearBoostXOwnCache()
                 _toasts.tryEmit(
@@ -210,6 +269,7 @@ class ToolsViewModel @Inject constructor(
                 refreshAll()
             }
         } else {
+            analyticsTracker.logFeatureUsed("open_app_storage_settings")
             val opened = toolsSystemSource.openAppStorageSettings(packageName)
             if (!opened) {
                 _toasts.tryEmit("Could not open app storage settings.")
@@ -218,6 +278,7 @@ class ToolsViewModel @Inject constructor(
     }
 
     fun onClearSystemAppCaches() {
+        analyticsTracker.logFeatureUsed("system_clear_cache")
         val opened = toolsSystemSource.openSystemClearAppCache()
         if (!opened) {
             _toasts.tryEmit("System cache cleaner is unavailable on this device.")
@@ -225,10 +286,12 @@ class ToolsViewModel @Inject constructor(
     }
 
     fun onOpenUsageAccessSettings() {
+        analyticsTracker.logFeatureUsed("open_usage_access_settings")
         PermissionUtils.openSystemSettings(context, BoostXPermission.USAGE_ACCESS)
     }
 
     fun onOpenSystemGameSettings(packageName: String? = null) {
+        analyticsTracker.logFeatureUsed("open_system_game_settings")
         val opened = toolsSystemSource.openSystemGameSettings(packageName)
         if (!opened) {
             _toasts.tryEmit("Could not open system game settings.")
@@ -236,6 +299,7 @@ class ToolsViewModel @Inject constructor(
     }
 
     fun onScreenshotShortcut() {
+        analyticsTracker.logFeatureUsed("screenshot_shortcut")
         context.startActivity(
             CaptureShortcutActivity.createIntent(
                 context = context,
@@ -245,6 +309,9 @@ class ToolsViewModel @Inject constructor(
     }
 
     fun onRecordShortcut() {
+        analyticsTracker.logFeatureUsed(
+            if (captureStateHolder.isRecording.value) "record_stop_shortcut" else "record_start_shortcut",
+        )
         if (captureStateHolder.isRecording.value) {
             context.startService(ScreenCaptureService.stopIntent(context))
         } else {

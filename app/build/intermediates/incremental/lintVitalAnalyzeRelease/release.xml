@@ -1,13 +1,13 @@
 <variant
     name="release"
     package="com.boostx.app"
-    minSdkVersion="26"
+    minSdkVersion="29"
     targetSdkVersion="36.0"
     shrinking="true"
     mergedManifest="build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml"
     proguardFiles="build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-9.5.3:proguard-rules.pro"
     partialResultsDir="build/intermediates/lint_vital_partial_results/release/lintVitalAnalyzeRelease/out"
-    desugaredMethodsFiles="/home/ahmedrafin/.gradle/caches/9.8.2/transforms/cbfb271cb7cb643bd3b4a03a404b6746/transformed/D8BackportedDesugaredMethods.txt">
+    desugaredMethodsFiles="/home/ahmedrafin/.gradle/caches/9.8.2/transforms/f61c8569ae41c950de7e07906effd9bc/transformed/D8BackportedDesugaredMethods.txt">
   <buildFeatures/>
   <sourceProviders>
     <sourceProvider
@@ -26,6 +26,7 @@
       type="MAIN"
       applicationId="com.boostx.app"
       generatedSourceFolders="build/generated/ksp/release/java:build/generated/ksp/release/kotlin:build/generated/ap_generated_sources/release/out:build/generated/aidl_source_output_dir/release/out:build/generated/source/buildConfig/release"
-      desugaredMethodsFiles="/home/ahmedrafin/.gradle/caches/9.8.2/transforms/cbfb271cb7cb643bd3b4a03a404b6746/transformed/D8BackportedDesugaredMethods.txt">
+      generatedResourceFolders="build/generated/res/processReleaseGoogleServices"
+      desugaredMethodsFiles="/home/ahmedrafin/.gradle/caches/9.8.2/transforms/f61c8569ae41c950de7e07906effd9bc/transformed/D8BackportedDesugaredMethods.txt">
   </artifact>
 </variant>

@@ -3,6 +3,7 @@ package com.boostx.app.ui.screens.profiles
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boostx.app.domain.analytics.AnalyticsTracker
 import com.boostx.app.domain.model.CleanupAggressiveness
 import com.boostx.app.domain.model.CleanupRun
 import com.boostx.app.domain.model.Game
@@ -44,6 +45,7 @@ class ProfilesViewModel @Inject constructor(
     private val memoryRepository: MemoryRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
     private val testConnectionUseCase: TestConnectionUseCase,
+    private val analyticsTracker: AnalyticsTracker,
 ) : ViewModel() {
 
     private val selectedProfileId = MutableStateFlow(Profile.DEFAULT_ID)
@@ -303,6 +305,7 @@ class ProfilesViewModel @Inject constructor(
             _events.tryEmit(ProfilesEvent.ShowToast("Enter a server address to test."))
             return
         }
+        analyticsTracker.logFeatureUsed("profile_connection_test")
         connectionTestJob?.cancel()
         connectionTestJob = viewModelScope.launch {
             connectionCheck.value = ConnectionCheckState.Testing(hostToTest)
@@ -320,6 +323,7 @@ class ProfilesViewModel @Inject constructor(
     fun onResetOverlayPosition() {
         viewModelScope.launch {
             appPreferencesRepository.updateOverlayPosition(xDp = 16f, yDp = 120f)
+            analyticsTracker.logFeatureUsed("overlay_position_reset")
             _events.tryEmit(ProfilesEvent.ShowToast("Overlay position reset"))
         }
     }
@@ -352,6 +356,7 @@ class ProfilesViewModel @Inject constructor(
                 gameName = game.name,
                 profile = base,
             )
+            analyticsTracker.logFeatureUsed("custom_profile_created")
             profileRepository.getProfile(newId)?.let { created ->
                 loadProfileIntoEditor(created)
                 _events.tryEmit(ProfilesEvent.ShowToast("${game.name} profile created"))
@@ -364,6 +369,7 @@ class ProfilesViewModel @Inject constructor(
         if (current.isDefault) return
         viewModelScope.launch {
             profileRepository.deleteCustomProfile(current.id)
+            analyticsTracker.logFeatureUsed("custom_profile_deleted")
             val defaultProfile = profileRepository.getDefaultProfile()
             loadProfileIntoEditor(defaultProfile)
             _events.tryEmit(ProfilesEvent.ShowToast("Switched back to Default"))
@@ -377,6 +383,10 @@ class ProfilesViewModel @Inject constructor(
         val savedId = profileRepository.saveProfile(normalized)
         val persisted = profileRepository.getProfile(savedId) ?: normalized.copy(id = savedId)
         loadProfileIntoEditor(persisted)
+        analyticsTracker.logFeatureUsed(
+            "profile_saved",
+            if (persisted.isDefault) "default" else "custom",
+        )
         _events.tryEmit(ProfilesEvent.ShowToast("Profile saved"))
         return true
     }

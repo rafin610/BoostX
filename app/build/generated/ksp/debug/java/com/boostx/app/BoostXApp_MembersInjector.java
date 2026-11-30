@@ -1,6 +1,8 @@
 package com.boostx.app;
 
 import com.boostx.app.data.source.AppIconSource;
+import com.boostx.app.domain.analytics.AnalyticsTracker;
+import com.boostx.app.domain.repository.AppPreferencesRepository;
 import com.boostx.app.domain.repository.MemoryRepository;
 import com.boostx.app.domain.repository.ProfileRepository;
 import com.boostx.app.domain.usecase.RestoreSystemSettingsUseCase;
@@ -35,14 +37,22 @@ public final class BoostXApp_MembersInjector implements MembersInjector<BoostXAp
 
   private final Provider<MemoryRepository> memoryRepositoryProvider;
 
+  private final Provider<AppPreferencesRepository> appPreferencesRepositoryProvider;
+
+  private final Provider<AnalyticsTracker> analyticsTrackerProvider;
+
   private BoostXApp_MembersInjector(Provider<ProfileRepository> profileRepositoryProvider,
       Provider<RestoreSystemSettingsUseCase> restoreSystemSettingsUseCaseProvider,
       Provider<AppIconSource> appIconSourceProvider,
-      Provider<MemoryRepository> memoryRepositoryProvider) {
+      Provider<MemoryRepository> memoryRepositoryProvider,
+      Provider<AppPreferencesRepository> appPreferencesRepositoryProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
     this.profileRepositoryProvider = profileRepositoryProvider;
     this.restoreSystemSettingsUseCaseProvider = restoreSystemSettingsUseCaseProvider;
     this.appIconSourceProvider = appIconSourceProvider;
     this.memoryRepositoryProvider = memoryRepositoryProvider;
+    this.appPreferencesRepositoryProvider = appPreferencesRepositoryProvider;
+    this.analyticsTrackerProvider = analyticsTrackerProvider;
   }
 
   @Override
@@ -51,14 +61,18 @@ public final class BoostXApp_MembersInjector implements MembersInjector<BoostXAp
     injectRestoreSystemSettingsUseCase(instance, restoreSystemSettingsUseCaseProvider.get());
     injectAppIconSource(instance, appIconSourceProvider.get());
     injectMemoryRepository(instance, memoryRepositoryProvider.get());
+    injectAppPreferencesRepository(instance, appPreferencesRepositoryProvider.get());
+    injectAnalyticsTracker(instance, analyticsTrackerProvider.get());
   }
 
   public static MembersInjector<BoostXApp> create(
       Provider<ProfileRepository> profileRepositoryProvider,
       Provider<RestoreSystemSettingsUseCase> restoreSystemSettingsUseCaseProvider,
       Provider<AppIconSource> appIconSourceProvider,
-      Provider<MemoryRepository> memoryRepositoryProvider) {
-    return new BoostXApp_MembersInjector(profileRepositoryProvider, restoreSystemSettingsUseCaseProvider, appIconSourceProvider, memoryRepositoryProvider);
+      Provider<MemoryRepository> memoryRepositoryProvider,
+      Provider<AppPreferencesRepository> appPreferencesRepositoryProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
+    return new BoostXApp_MembersInjector(profileRepositoryProvider, restoreSystemSettingsUseCaseProvider, appIconSourceProvider, memoryRepositoryProvider, appPreferencesRepositoryProvider, analyticsTrackerProvider);
   }
 
   @InjectedFieldSignature("com.boostx.app.BoostXApp.profileRepository")
@@ -81,5 +95,16 @@ public final class BoostXApp_MembersInjector implements MembersInjector<BoostXAp
   @InjectedFieldSignature("com.boostx.app.BoostXApp.memoryRepository")
   public static void injectMemoryRepository(BoostXApp instance, MemoryRepository memoryRepository) {
     instance.memoryRepository = memoryRepository;
+  }
+
+  @InjectedFieldSignature("com.boostx.app.BoostXApp.appPreferencesRepository")
+  public static void injectAppPreferencesRepository(BoostXApp instance,
+      AppPreferencesRepository appPreferencesRepository) {
+    instance.appPreferencesRepository = appPreferencesRepository;
+  }
+
+  @InjectedFieldSignature("com.boostx.app.BoostXApp.analyticsTracker")
+  public static void injectAnalyticsTracker(BoostXApp instance, AnalyticsTracker analyticsTracker) {
+    instance.analyticsTracker = analyticsTracker;
   }
 }

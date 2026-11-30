@@ -5,7 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.boostx.app.data.analytics.FirebaseAnalyticsTracker
+import com.boostx.app.domain.analytics.AnalyticsTracker
 import com.boostx.app.domain.model.ActiveSessionState
 import com.boostx.app.domain.model.BoostStep
 import com.boostx.app.domain.model.BoostStepStatus
@@ -52,7 +52,7 @@ class BoostViewModel @Inject constructor(
     private val prepareBoostSessionUseCase: PrepareBoostSessionUseCase,
     private val restoreSystemSettingsUseCase: RestoreSystemSettingsUseCase,
     private val activeSessionHolder: ActiveSessionHolder,
-    private val analyticsTracker: FirebaseAnalyticsTracker,
+    private val analyticsTracker: AnalyticsTracker,
 ) : ViewModel() {
 
     private val _sheetState = MutableStateFlow(BoostSheetUiState())
@@ -63,10 +63,15 @@ class BoostViewModel @Inject constructor(
     private var boostJob: Job? = null
 
     fun startBoost(packageName: String, gameName: String) {
-        analyticsTracker.logBoostStarted(packageName)
         boostJob?.cancel()
         boostJob = viewModelScope.launch {
             val profile = profileRepository.getProfileForGame(packageName)
+            analyticsTracker.logBoostStarted(
+                profileType = if (profile.isDefault) "default" else "custom",
+                dndEnabled = profile.dnd,
+                freeMemoryEnabled = profile.freeMemory,
+                floatingStatsEnabled = profile.floatingStats,
+            )
             val plannedSteps = prepareBoostSessionUseCase.buildPlannedSteps(profile)
 
             _sheetState.value = BoostSheetUiState(
@@ -148,9 +153,13 @@ class BoostViewModel @Inject constructor(
         ContextCompat.startForegroundService(context, serviceIntent)
 
         val launched = installedAppsRepository.launchApp(state.packageName)
-        analyticsTracker.logGameLaunchResult(state.packageName, launched)
+        analyticsTracker.logGameLaunchResult(
+            launched = launched,
+            profileType = if (state.profile.isDefault) "default" else "custom",
+        )
         if (!launched) {
-            context.startService(SessionMonitorService.stopIntent(context))
+            analyticsTracker.logNonFatalError(component = "game_launch", errorType = "launch_failed")
+            context.startService(SessionMonitorService.cancelIntent(context))
             viewModelScope.launch {
                 withContext(NonCancellable) {
                     restoreSystemSettingsUseCase()

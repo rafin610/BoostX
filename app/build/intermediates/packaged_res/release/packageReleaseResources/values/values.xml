@@ -18,6 +18,11 @@
     <string name="boost_cancel_hint">Tap outside or press back to cancel and restore settings.</string>
     <string name="boost_preparing">Preparing…</string>
     <string name="cd_boost_and_play_game">Boost and play %1$s</string>
+    <string name="gcm_defaultSenderId" translatable="false">272339817072</string>
+    <string name="google_api_key" translatable="false">AIzaSyCsXjthHzZNKBs8mjK5_idQCjSNemtRxgU</string>
+    <string name="google_app_id" translatable="false">1:272339817072:android:47765d91ab9dbf660d9ab5</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyCsXjthHzZNKBs8mjK5_idQCjSNemtRxgU</string>
+    <string name="google_storage_bucket" translatable="false">boostx-9ec61.firebasestorage.app</string>
     <string name="honesty_note">Boost silences alerts and frees background memory. It doesn’t overclock your phone.</string>
     <string name="keep_running_empty_apps">No user-installed apps found on this device.</string>
     <string name="keep_running_empty_search">No installed apps match that search.</string>
@@ -42,20 +47,28 @@
     <string name="library_search_placeholder">Search games</string>
     <string name="library_single_game_note">Your installed game is shown above in Continue playing.</string>
     <string name="library_your_games">Your games</string>
+    <string name="memory_active_now">Active recently</string>
+    <string name="memory_app_info">App info</string>
     <string name="memory_apps_reopen_note">Apps will reopen when you need them.</string>
     <string name="memory_clean_now">Clean memory now</string>
     <string name="memory_cleaning_detail">Measuring baseline, closing background apps, and re-measuring…</string>
     <string name="memory_cleaning_progress">Cleaning memory…</string>
+    <string name="memory_recent_activity">Recent app activity</string>
+    <string name="memory_recent_activity_desc">Read natively via Android UsageStatsManager. Toggle Keep running or open App info to force-stop individually.</string>
+    <string name="memory_recent_activity_empty">No recent user apps recorded in the last 24 hours.</string>
+    <string name="memory_recent_activity_usage_prompt">Allow Usage access to inspect recent app activity and foreground time without Shizuku.</string>
     <string name="memory_recent_cleanups">Recent cleanups</string>
     <string name="memory_recent_cleanups_empty">No cleanups yet. Run your first one above.</string>
     <string name="memory_session_timeline">Last session memory</string>
     <string name="memory_session_timeline_empty">No session timeline yet. Boost and play a game to record available memory over time.</string>
+    <string name="memory_shizuku_developer_options">Developer options</string>
     <string name="memory_shizuku_label">Shizuku</string>
     <string name="memory_shizuku_locked">Turn on Shizuku mode to see which apps use the most memory</string>
     <string name="memory_shizuku_setup_cta">Set up</string>
     <string name="memory_shizuku_step_allow">3. Tap Allow when prompted for BoostX permission.</string>
     <string name="memory_shizuku_step_install">1. Install Shizuku from the Play Store or official site.</string>
     <string name="memory_shizuku_step_start">2. Open Shizuku and start it using Wireless debugging.</string>
+    <string name="memory_shizuku_step_wireless">On Android 11+, enable Developer options → Wireless debugging to start Shizuku without a PC.</string>
     <string name="memory_strong_warning">Apps you close will take longer to reopen and may use extra battery.</string>
     <string name="memory_title">Memory</string>
     <string name="memory_tools_desc">Check live RAM pressure, clean background apps, and protect essential apps.</string>
@@ -71,7 +84,7 @@
     <string name="onboarding_back">Back</string>
     <string name="onboarding_continue">Continue to BoostX</string>
     <string name="onboarding_next">Next</string>
-    <string name="onboarding_permissions_subtitle">Everything works offline on your device. Skip any permission you don’t need.</string>
+    <string name="onboarding_permissions_subtitle">Optimization works offline on your device. Optional anonymous diagnostics can be turned off anytime in Tools. Skip any permission you don’t need.</string>
     <string name="onboarding_permissions_title">Choose your permissions</string>
     <string name="onboarding_skip">Skip</string>
     <string name="profile_brightness_desc">Keeps brightness steady while you play.</string>
@@ -105,6 +118,7 @@
     <string name="profiles_group_screen">Screen</string>
     <string name="profiles_unsaved_body">You have unsaved changes to %1$s. Save or discard them before leaving.</string>
     <string name="profiles_unsaved_title">Unsaved changes</string>
+    <string name="project_id" translatable="false">boostx-9ec61</string>
     <string name="stat_battery">Battery</string>
     <string name="stat_memory">Memory</string>
     <string name="stat_ping">Ping</string>
@@ -115,6 +129,9 @@
     <string name="stats_play_time_week">Play time this week</string>
     <string name="stats_sessions">Sessions</string>
     <string name="status_ready">Ready to boost</string>
+    <string name="tools_analytics_desc">Sends privacy-safe screen and feature usage counts to Firebase Analytics. Never logs installed apps or personal data.</string>
+    <string name="tools_analytics_title">Anonymous usage &amp; error analytics</string>
+    <string name="tools_battery_thermal">Battery &amp; thermal</string>
     <string name="tools_capture_shortcuts">Capture shortcuts</string>
     <string name="tools_clear_cache">Clear cache</string>
     <string name="tools_game_mode">Game mode</string>
@@ -126,6 +143,7 @@
     <string name="tools_permissions_desc">Skipped permissions only turn off the feature that needs them.</string>
     <string name="tools_permissions_setup">Permissions &amp; setup</string>
     <string name="tools_permissions_status">%1$d of %2$d permissions allowed</string>
+    <string name="tools_privacy_diagnostics">Privacy &amp; diagnostics</string>
     <string name="tools_record_screen">Record screen</string>
     <string name="tools_replay_intro">Replay intro</string>
     <string name="tools_review_permissions">Review</string>

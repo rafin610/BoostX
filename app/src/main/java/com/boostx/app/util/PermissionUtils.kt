@@ -98,45 +98,79 @@ object PermissionUtils {
                 context.packageName,
             )
         }
-        return mode == AppOpsManager.MODE_ALLOWED
+        return if (mode == AppOpsManager.MODE_DEFAULT) {
+            context.checkCallingOrSelfPermission(Manifest.permission.PACKAGE_USAGE_STATS) ==
+                PackageManager.PERMISSION_GRANTED
+        } else {
+            mode == AppOpsManager.MODE_ALLOWED
+        }
     }
 
     fun openSystemSettings(context: Context, permission: BoostXPermission): Boolean {
         val packageUri = Uri.fromParts("package", context.packageName, null)
-        val primaryIntent = when (permission) {
-            BoostXPermission.OVERLAY -> Intent(
-                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                packageUri,
+        val candidates: List<Intent> = when (permission) {
+            BoostXPermission.OVERLAY -> listOf(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, packageUri),
             )
-            BoostXPermission.USAGE_ACCESS -> Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-            BoostXPermission.DND_ACCESS -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
-            BoostXPermission.WRITE_SETTINGS -> Intent(
-                Settings.ACTION_MANAGE_WRITE_SETTINGS,
-                packageUri,
+            BoostXPermission.USAGE_ACCESS -> listOf(
+                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, packageUri),
+                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
             )
-            BoostXPermission.NOTIFICATIONS -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            BoostXPermission.DND_ACCESS -> listOf(
+                Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS),
+            )
+            BoostXPermission.WRITE_SETTINGS -> listOf(
+                Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, packageUri),
+            )
+            BoostXPermission.NOTIFICATIONS -> listOf(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                },
+            )
+            BoostXPermission.FOREGROUND_SERVICE -> listOf(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri),
+            )
+        }.map { it.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) } }
+
+        for (intent in candidates) {
+            if (runCatching { context.startActivity(intent) }.isSuccess) {
+                return true
             }
-            BoostXPermission.FOREGROUND_SERVICE -> Intent(
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                packageUri,
-            )
-        }.apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 
         return runCatching {
-            context.startActivity(primaryIntent)
+            context.startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                },
+            )
             true
-        }.getOrElse {
-            runCatching {
-                context.startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    },
-                )
-                true
-            }.getOrDefault(false)
+        }.getOrDefault(false)
+    }
+
+    fun openAppDetailsSettings(context: Context, packageName: String): Boolean {
+        val packageUri = Uri.fromParts("package", packageName, null)
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
+        return runCatching {
+            context.startActivity(intent)
+            true
+        }.getOrDefault(false)
+    }
+
+    fun openDeveloperSettings(context: Context): Boolean {
+        val candidates = listOf(
+            Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
+            Intent(Settings.ACTION_DEVICE_INFO_SETTINGS),
+            Settings.ACTION_SETTINGS.let(::Intent),
+        )
+        for (intent in candidates) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { context.startActivity(intent) }.isSuccess) {
+                return true
+            }
+        }
+        return false
     }
 }

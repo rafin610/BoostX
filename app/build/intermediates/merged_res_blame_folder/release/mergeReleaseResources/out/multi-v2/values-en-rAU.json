@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.boostx.app-mergeReleaseResources-48:/values-en-rAU/values-en-rAU.xml",
+            "outputFile": "com.boostx.app-mergeReleaseResources-55:/values-en-rAU/values-en-rAU.xml",
             "map": [
                 {
-                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/aceed88c8c345d7f5323570da8ae32b3/transformed/core-1.19.1/res/values-en-rAU/values-en-rAU.xml",
+                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/085a0ac9ec418b122f5fa4c581969bc4/transformed/core-1.19.1/res/values-en-rAU/values-en-rAU.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9",
                         "startColumns": "4,4,4,4,4,4,4,4",
@@ -21,24 +21,7 @@
                     }
                 },
                 {
-                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/fd6b140f61e91e15fbfd8ac50d945420/transformed/ui/res/values-en-rAU/values-en-rAU.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "166,262,354,436,530,629,716,798,887,976,1060,1138,1220,1293,1377,1453,1525,1595,1672,1738",
-                        "endColumns": "95,91,81,93,98,86,81,88,88,83,77,81,72,83,75,71,69,76,65,124",
-                        "endOffsets": "257,349,431,525,624,711,793,882,971,1055,1133,1215,1288,1372,1448,1520,1590,1667,1733,1858"
-                    },
-                    "to": {
-                        "startLines": "3,11,12,13,14,15,16,17,91,92,93,94,95,96,97,98,99,101,102,103",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "270,1085,1177,1259,1353,1452,1539,1621,9456,9545,9629,9707,9789,9862,9946,10022,10094,10265,10342,10408",
-                        "endColumns": "95,91,81,93,98,86,81,88,88,83,77,81,72,83,75,71,69,76,65,124",
-                        "endOffsets": "361,1172,1254,1348,1447,1534,1616,1705,9540,9624,9702,9784,9857,9941,10017,10089,10159,10337,10403,10528"
-                    }
-                },
-                {
-                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/69c4730d46c553112fc12637ac6d8093/transformed/material3/res/values-en-rAU/values-en-rAU.xml",
+                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/b946001e0c815100b6b377a03115ea09/transformed/material3/res/values-en-rAU/values-en-rAU.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -55,7 +38,24 @@
                     }
                 },
                 {
-                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/a5b7d16cd815740e7383317f1321adcf/transformed/foundation/res/values-en-rAU/values-en-rAU.xml",
+                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/bcb2698beeefa7c77fb011c5f4f387d4/transformed/ui/res/values-en-rAU/values-en-rAU.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "166,262,354,436,530,629,716,798,887,976,1060,1138,1220,1293,1377,1453,1525,1595,1672,1738",
+                        "endColumns": "95,91,81,93,98,86,81,88,88,83,77,81,72,83,75,71,69,76,65,124",
+                        "endOffsets": "257,349,431,525,624,711,793,882,971,1055,1133,1215,1288,1372,1448,1520,1590,1667,1733,1858"
+                    },
+                    "to": {
+                        "startLines": "3,11,12,13,14,15,16,17,91,92,93,94,95,96,97,98,99,101,102,103",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "270,1085,1177,1259,1353,1452,1539,1621,9456,9545,9629,9707,9789,9862,9946,10022,10094,10265,10342,10408",
+                        "endColumns": "95,91,81,93,98,86,81,88,88,83,77,81,72,83,75,71,69,76,65,124",
+                        "endOffsets": "361,1172,1254,1348,1447,1534,1616,1705,9540,9624,9702,9784,9857,9941,10017,10089,10159,10337,10403,10528"
+                    }
+                },
+                {
+                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/778cf76d883fdd75e90daee03833c491/transformed/foundation/res/values-en-rAU/values-en-rAU.xml",
                     "from": {
                         "startLines": "2,3,4",
                         "startColumns": "4,4,4",

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.boostx.app.domain.model.MemoryPressureTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:52.572Z" hostname="pop-os" time="0.002">
+<testsuite name="com.boostx.app.domain.model.MemoryPressureTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-30T09:02:45.851Z" hostname="pop-os" time="0.002">
   <properties/>
-  <testcase name="pressure_criticalWhenBelow10Percent" classname="com.boostx.app.domain.model.MemoryPressureTest" time="0.001"/>
+  <testcase name="pressure_criticalWhenBelow10Percent" classname="com.boostx.app.domain.model.MemoryPressureTest" time="0.0"/>
   <testcase name="pressure_comfortableWhenAvailableStrictlyAbove25PercentAndNotLowMemory" classname="com.boostx.app.domain.model.MemoryPressureTest" time="0.0"/>
   <testcase name="pressure_criticalWheneverLowMemoryFlagIsTrue" classname="com.boostx.app.domain.model.MemoryPressureTest" time="0.0"/>
   <testcase name="pressure_emptySnapshotDefaultsToComfortable" classname="com.boostx.app.domain.model.MemoryPressureTest" time="0.0"/>

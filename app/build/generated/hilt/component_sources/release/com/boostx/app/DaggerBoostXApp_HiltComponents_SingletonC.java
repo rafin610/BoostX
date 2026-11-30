@@ -6,6 +6,7 @@ import android.view.View;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.SavedStateHandle;
 import androidx.lifecycle.ViewModel;
+import com.boostx.app.data.analytics.FirebaseAnalyticsTracker;
 import com.boostx.app.data.di.CoroutinesModule_ProvideApplicationScopeFactory;
 import com.boostx.app.data.di.CoroutinesModule_ProvideDefaultDispatcherFactory;
 import com.boostx.app.data.di.CoroutinesModule_ProvideIoDispatcherFactory;
@@ -91,6 +92,9 @@ import com.boostx.app.ui.screens.tools.ToolsViewModel;
 import com.boostx.app.ui.screens.tools.ToolsViewModel_HiltModules;
 import com.boostx.app.ui.screens.tools.ToolsViewModel_HiltModules_BindsModule_Binds_LazyMapKey;
 import com.boostx.app.ui.screens.tools.ToolsViewModel_HiltModules_KeyModule_Provide_LazyMapKey;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import dagger.hilt.android.ActivityRetainedLifecycle;
 import dagger.hilt.android.ViewModelLifecycle;
 import dagger.hilt.android.internal.builders.ActivityComponentBuilder;
@@ -109,10 +113,8 @@ import dagger.hilt.android.internal.modules.ApplicationContextModule_ProvideCont
 import dagger.internal.DaggerGenerated;
 import dagger.internal.DoubleCheck;
 import dagger.internal.LazyClassKeyMap;
-import dagger.internal.MapBuilder;
 import dagger.internal.Preconditions;
 import dagger.internal.Provider;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.processing.Generated;
@@ -440,8 +442,8 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
 
     }
 
-    Map keySetMapOfClassOfObjectAndBooleanBuilder() {
-      MapBuilder mapBuilder = MapBuilder.<String, Boolean>newMapBuilder(8);
+    ImmutableMap keySetMapOfClassOfObjectAndBooleanBuilder() {
+      ImmutableMap.Builder mapBuilder = ImmutableMap.<String, Boolean>builderWithExpectedSize(8);
       mapBuilder.put(BoostViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, BoostViewModel_HiltModules.KeyModule.provide());
       mapBuilder.put(KeepAppsViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, KeepAppsViewModel_HiltModules.KeyModule.provide());
       mapBuilder.put(LibraryViewModel_HiltModules_KeyModule_Provide_LazyMapKey.lazyClassKeyName, LibraryViewModel_HiltModules.KeyModule.provide());
@@ -455,6 +457,7 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
 
     @Override
     public void injectMainActivity(MainActivity mainActivity) {
+      injectMainActivity2(mainActivity);
     }
 
     @Override
@@ -480,6 +483,13 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
     @Override
     public ViewComponentBuilder viewComponentBuilder() {
       return new ViewCBuilder(singletonCImpl, activityRetainedCImpl, activityCImpl);
+    }
+
+    @CanIgnoreReturnValue
+    private MainActivity injectMainActivity2(MainActivity instance) {
+      MainActivity_MembersInjector.injectAnalyticsTracker(instance, singletonCImpl.firebaseAnalyticsTrackerProvider.get());
+      MainActivity_MembersInjector.injectAppPreferencesRepository(instance, singletonCImpl.appPreferencesRepositoryImplProvider.get());
+      return instance;
     }
   }
 
@@ -535,8 +545,8 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
       return new TestConnectionUseCase(singletonCImpl.deviceTelemetryRepositoryImplProvider.get());
     }
 
-    Map hiltViewModelMapMapOfClassOfObjectAndProviderOfViewModelBuilder() {
-      MapBuilder mapBuilder = MapBuilder.<String, javax.inject.Provider<ViewModel>>newMapBuilder(8);
+    ImmutableMap hiltViewModelMapMapOfClassOfObjectAndProviderOfViewModelBuilder() {
+      ImmutableMap.Builder mapBuilder = ImmutableMap.<String, javax.inject.Provider<ViewModel>>builderWithExpectedSize(8);
       mapBuilder.put(BoostViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) (boostViewModelProvider)));
       mapBuilder.put(KeepAppsViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) (keepAppsViewModelProvider)));
       mapBuilder.put(LibraryViewModel_HiltModules_BindsModule_Binds_LazyMapKey.lazyClassKeyName, ((Provider) (libraryViewModelProvider)));
@@ -568,7 +578,7 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
 
     @Override
     public Map<Class<?>, Object> getHiltViewModelAssistedMap() {
-      return Collections.<Class<?>, Object>emptyMap();
+      return ImmutableMap.<Class<?>, Object>of();
     }
 
     private static final class SwitchingProvider<T> implements Provider<T> {
@@ -593,28 +603,28 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
       public T get() {
         switch (id) {
           case 0: // com.boostx.app.ui.screens.boost.BoostViewModel
-          return (T) new BoostViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.installedAppsRepositoryImplProvider.get(), viewModelCImpl.prepareBoostSessionUseCase(), singletonCImpl.restoreSystemSettingsUseCase(), singletonCImpl.activeSessionHolderProvider.get());
+          return (T) new BoostViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.installedAppsRepositoryImplProvider.get(), viewModelCImpl.prepareBoostSessionUseCase(), singletonCImpl.restoreSystemSettingsUseCase(), singletonCImpl.activeSessionHolderProvider.get(), singletonCImpl.firebaseAnalyticsTrackerProvider.get());
 
           case 1: // com.boostx.app.ui.screens.memory.KeepAppsViewModel
-          return (T) new KeepAppsViewModel(singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.androidMemoryCleanupGatewayProvider.get(), singletonCImpl.appIconSourceProvider.get());
+          return (T) new KeepAppsViewModel(singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.androidMemoryCleanupGatewayProvider.get(), singletonCImpl.appIconSourceProvider.get(), singletonCImpl.firebaseAnalyticsTrackerProvider.get());
 
           case 2: // com.boostx.app.ui.screens.library.LibraryViewModel
-          return (T) new LibraryViewModel(singletonCImpl.gameRepositoryImplProvider.get(), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.deviceTelemetryRepositoryImplProvider.get(), singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.installedAppsRepositoryImplProvider.get(), viewModelCImpl.scanGamesUseCase(), viewModelCImpl.getInstalledAppsUseCase(), viewModelCImpl.toggleLibraryGameUseCase(), singletonCImpl.appIconSourceProvider.get());
+          return (T) new LibraryViewModel(singletonCImpl.gameRepositoryImplProvider.get(), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.appPreferencesRepositoryImplProvider.get(), singletonCImpl.firebaseAnalyticsTrackerProvider.get(), singletonCImpl.deviceTelemetryRepositoryImplProvider.get(), singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.installedAppsRepositoryImplProvider.get(), viewModelCImpl.scanGamesUseCase(), viewModelCImpl.getInstalledAppsUseCase(), viewModelCImpl.toggleLibraryGameUseCase(), singletonCImpl.appIconSourceProvider.get());
 
           case 3: // com.boostx.app.ui.screens.memory.MemoryViewModel
-          return (T) new MemoryViewModel(singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.appPreferencesRepositoryImplProvider.get(), singletonCImpl.memoryCleanerProvider.get(), singletonCImpl.androidShizukuMemoryGatewayProvider.get(), singletonCImpl.androidUsageAccessCheckerProvider.get(), singletonCImpl.appIconSourceProvider.get());
+          return (T) new MemoryViewModel(singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.appPreferencesRepositoryImplProvider.get(), singletonCImpl.memoryCleanerProvider.get(), singletonCImpl.androidShizukuMemoryGatewayProvider.get(), singletonCImpl.androidUsageAccessCheckerProvider.get(), singletonCImpl.appIconSourceProvider.get(), singletonCImpl.activeSessionHolderProvider.get(), singletonCImpl.firebaseAnalyticsTrackerProvider.get());
 
           case 4: // com.boostx.app.ui.screens.onboarding.OnboardingViewModel
-          return (T) new OnboardingViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.appPreferencesRepositoryImplProvider.get());
+          return (T) new OnboardingViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.appPreferencesRepositoryImplProvider.get(), singletonCImpl.firebaseAnalyticsTrackerProvider.get());
 
           case 5: // com.boostx.app.ui.screens.profiles.ProfilesViewModel
-          return (T) new ProfilesViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.gameRepositoryImplProvider.get(), singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.appPreferencesRepositoryImplProvider.get(), viewModelCImpl.testConnectionUseCase());
+          return (T) new ProfilesViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.gameRepositoryImplProvider.get(), singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.appPreferencesRepositoryImplProvider.get(), viewModelCImpl.testConnectionUseCase(), singletonCImpl.firebaseAnalyticsTrackerProvider.get());
 
           case 6: // com.boostx.app.ui.screens.stats.StatsViewModel
           return (T) new StatsViewModel(singletonCImpl.sessionRepositoryImplProvider.get(), singletonCImpl.gameRepositoryImplProvider.get(), singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.appIconSourceProvider.get());
 
           case 7: // com.boostx.app.ui.screens.tools.ToolsViewModel
-          return (T) new ToolsViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.gameRepositoryImplProvider.get(), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.deviceTelemetryRepositoryImplProvider.get(), viewModelCImpl.testConnectionUseCase(), singletonCImpl.toolsSystemSourceProvider.get(), singletonCImpl.appIconSourceProvider.get(), singletonCImpl.captureStateHolderProvider.get());
+          return (T) new ToolsViewModel(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.gameRepositoryImplProvider.get(), singletonCImpl.profileRepositoryImplProvider.get(), singletonCImpl.appPreferencesRepositoryImplProvider.get(), singletonCImpl.firebaseAnalyticsTrackerProvider.get(), singletonCImpl.deviceTelemetryRepositoryImplProvider.get(), viewModelCImpl.testConnectionUseCase(), singletonCImpl.toolsSystemSourceProvider.get(), singletonCImpl.appIconSourceProvider.get(), singletonCImpl.captureStateHolderProvider.get());
 
           default: throw new AssertionError(id);
         }
@@ -700,11 +710,14 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
       injectSessionMonitorService2(sessionMonitorService);
     }
 
+    @CanIgnoreReturnValue
     private ScreenCaptureService injectScreenCaptureService2(ScreenCaptureService instance) {
       ScreenCaptureService_MembersInjector.injectCaptureStateHolder(instance, singletonCImpl.captureStateHolderProvider.get());
+      ScreenCaptureService_MembersInjector.injectAnalyticsTracker(instance, singletonCImpl.firebaseAnalyticsTrackerProvider.get());
       return instance;
     }
 
+    @CanIgnoreReturnValue
     private SessionMonitorService injectSessionMonitorService2(SessionMonitorService instance2) {
       SessionMonitorService_MembersInjector.injectProfileRepository(instance2, singletonCImpl.profileRepositoryImplProvider.get());
       SessionMonitorService_MembersInjector.injectSessionRepository(instance2, singletonCImpl.sessionRepositoryImplProvider.get());
@@ -718,6 +731,7 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
       SessionMonitorService_MembersInjector.injectAppIconSource(instance2, singletonCImpl.appIconSourceProvider.get());
       SessionMonitorService_MembersInjector.injectMemoryRepository(instance2, singletonCImpl.memoryRepositoryImplProvider.get());
       SessionMonitorService_MembersInjector.injectMemoryCleaner(instance2, singletonCImpl.memoryCleanerProvider.get());
+      SessionMonitorService_MembersInjector.injectAnalyticsTracker(instance2, singletonCImpl.firebaseAnalyticsTrackerProvider.get());
       return instance2;
     }
   }
@@ -744,6 +758,8 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
     Provider<CoroutineScope> provideApplicationScopeProvider;
 
     Provider<MemoryRepositoryImpl> memoryRepositoryImplProvider;
+
+    Provider<FirebaseAnalyticsTracker> firebaseAnalyticsTrackerProvider;
 
     Provider<GameScannerSource> gameScannerSourceProvider;
 
@@ -829,29 +845,30 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
       this.memoryInfoSourceProvider = DoubleCheck.provider(new SwitchingProvider<MemoryInfoSource>(singletonCImpl, 7));
       this.provideApplicationScopeProvider = DoubleCheck.provider(new SwitchingProvider<CoroutineScope>(singletonCImpl, 8));
       this.memoryRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<MemoryRepositoryImpl>(singletonCImpl, 6));
-      this.gameScannerSourceProvider = DoubleCheck.provider(new SwitchingProvider<GameScannerSource>(singletonCImpl, 10));
-      this.installedAppsRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<InstalledAppsRepositoryImpl>(singletonCImpl, 9));
-      this.foregroundAppDetectorProvider = DoubleCheck.provider(new SwitchingProvider<ForegroundAppDetector>(singletonCImpl, 13));
-      this.androidMemoryCleanupGatewayProvider = DoubleCheck.provider(new SwitchingProvider<AndroidMemoryCleanupGateway>(singletonCImpl, 12));
-      this.androidShizukuMemoryGatewayProvider = DoubleCheck.provider(new SwitchingProvider<AndroidShizukuMemoryGateway>(singletonCImpl, 14));
-      this.systemTimeProvider = DoubleCheck.provider(new SwitchingProvider<SystemTimeProvider>(singletonCImpl, 15));
-      this.memoryCleanerProvider = DoubleCheck.provider(new SwitchingProvider<MemoryCleaner>(singletonCImpl, 11));
-      this.activeSessionHolderProvider = DoubleCheck.provider(new SwitchingProvider<ActiveSessionHolder>(singletonCImpl, 16));
-      this.gameRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<GameRepositoryImpl>(singletonCImpl, 17));
-      this.batteryInfoSourceProvider = DoubleCheck.provider(new SwitchingProvider<BatteryInfoSource>(singletonCImpl, 19));
-      this.thermalInfoSourceProvider = DoubleCheck.provider(new SwitchingProvider<ThermalInfoSource>(singletonCImpl, 20));
-      this.networkInfoSourceProvider = DoubleCheck.provider(new SwitchingProvider<NetworkInfoSource>(singletonCImpl, 21));
-      this.deviceTelemetryRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<DeviceTelemetryRepositoryImpl>(singletonCImpl, 18));
-      this.androidUsageAccessCheckerProvider = DoubleCheck.provider(new SwitchingProvider<AndroidUsageAccessChecker>(singletonCImpl, 22));
-      this.sessionRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<SessionRepositoryImpl>(singletonCImpl, 23));
-      this.toolsSystemSourceProvider = DoubleCheck.provider(new SwitchingProvider<ToolsSystemSource>(singletonCImpl, 24));
+      this.firebaseAnalyticsTrackerProvider = DoubleCheck.provider(new SwitchingProvider<FirebaseAnalyticsTracker>(singletonCImpl, 9));
+      this.gameScannerSourceProvider = DoubleCheck.provider(new SwitchingProvider<GameScannerSource>(singletonCImpl, 11));
+      this.installedAppsRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<InstalledAppsRepositoryImpl>(singletonCImpl, 10));
+      this.foregroundAppDetectorProvider = DoubleCheck.provider(new SwitchingProvider<ForegroundAppDetector>(singletonCImpl, 14));
+      this.androidMemoryCleanupGatewayProvider = DoubleCheck.provider(new SwitchingProvider<AndroidMemoryCleanupGateway>(singletonCImpl, 13));
+      this.androidShizukuMemoryGatewayProvider = DoubleCheck.provider(new SwitchingProvider<AndroidShizukuMemoryGateway>(singletonCImpl, 15));
+      this.systemTimeProvider = DoubleCheck.provider(new SwitchingProvider<SystemTimeProvider>(singletonCImpl, 16));
+      this.memoryCleanerProvider = DoubleCheck.provider(new SwitchingProvider<MemoryCleaner>(singletonCImpl, 12));
+      this.activeSessionHolderProvider = DoubleCheck.provider(new SwitchingProvider<ActiveSessionHolder>(singletonCImpl, 17));
+      this.gameRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<GameRepositoryImpl>(singletonCImpl, 18));
+      this.batteryInfoSourceProvider = DoubleCheck.provider(new SwitchingProvider<BatteryInfoSource>(singletonCImpl, 20));
+      this.thermalInfoSourceProvider = DoubleCheck.provider(new SwitchingProvider<ThermalInfoSource>(singletonCImpl, 21));
+      this.networkInfoSourceProvider = DoubleCheck.provider(new SwitchingProvider<NetworkInfoSource>(singletonCImpl, 22));
+      this.deviceTelemetryRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<DeviceTelemetryRepositoryImpl>(singletonCImpl, 19));
+      this.androidUsageAccessCheckerProvider = DoubleCheck.provider(new SwitchingProvider<AndroidUsageAccessChecker>(singletonCImpl, 23));
+      this.sessionRepositoryImplProvider = DoubleCheck.provider(new SwitchingProvider<SessionRepositoryImpl>(singletonCImpl, 24));
     }
 
     @SuppressWarnings("unchecked")
     private void initialize2(final ApplicationContextModule applicationContextModuleParam) {
-      this.captureStateHolderProvider = DoubleCheck.provider(new SwitchingProvider<CaptureStateHolder>(singletonCImpl, 25));
-      this.boostNotificationHelperProvider = DoubleCheck.provider(new SwitchingProvider<BoostNotificationHelper>(singletonCImpl, 26));
-      this.floatingOverlayControllerProvider = DoubleCheck.provider(new SwitchingProvider<FloatingOverlayController>(singletonCImpl, 27));
+      this.toolsSystemSourceProvider = DoubleCheck.provider(new SwitchingProvider<ToolsSystemSource>(singletonCImpl, 25));
+      this.captureStateHolderProvider = DoubleCheck.provider(new SwitchingProvider<CaptureStateHolder>(singletonCImpl, 26));
+      this.boostNotificationHelperProvider = DoubleCheck.provider(new SwitchingProvider<BoostNotificationHelper>(singletonCImpl, 27));
+      this.floatingOverlayControllerProvider = DoubleCheck.provider(new SwitchingProvider<FloatingOverlayController>(singletonCImpl, 28));
     }
 
     @Override
@@ -861,7 +878,7 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
 
     @Override
     public Set<Boolean> getDisableFragmentGetContextFix() {
-      return Collections.<Boolean>emptySet();
+      return ImmutableSet.<Boolean>of();
     }
 
     @Override
@@ -874,11 +891,14 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
       return new ServiceCBuilder(singletonCImpl);
     }
 
+    @CanIgnoreReturnValue
     private BoostXApp injectBoostXApp2(BoostXApp instance) {
       BoostXApp_MembersInjector.injectProfileRepository(instance, profileRepositoryImplProvider.get());
       BoostXApp_MembersInjector.injectRestoreSystemSettingsUseCase(instance, restoreSystemSettingsUseCase());
       BoostXApp_MembersInjector.injectAppIconSource(instance, appIconSourceProvider.get());
       BoostXApp_MembersInjector.injectMemoryRepository(instance, memoryRepositoryImplProvider.get());
+      BoostXApp_MembersInjector.injectAppPreferencesRepository(instance, appPreferencesRepositoryImplProvider.get());
+      BoostXApp_MembersInjector.injectAnalyticsTracker(instance, firebaseAnalyticsTrackerProvider.get());
       return instance;
     }
 
@@ -923,61 +943,64 @@ public final class DaggerBoostXApp_HiltComponents_SingletonC {
           case 8: // @com.boostx.app.data.di.ApplicationScope kotlinx.coroutines.CoroutineScope
           return (T) CoroutinesModule_ProvideApplicationScopeFactory.provideApplicationScope();
 
-          case 9: // com.boostx.app.data.repository.InstalledAppsRepositoryImpl
+          case 9: // com.boostx.app.data.analytics.FirebaseAnalyticsTracker
+          return (T) new FirebaseAnalyticsTracker(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
+
+          case 10: // com.boostx.app.data.repository.InstalledAppsRepositoryImpl
           return (T) new InstalledAppsRepositoryImpl(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.gameScannerSourceProvider.get());
 
-          case 10: // com.boostx.app.data.source.GameScannerSource
+          case 11: // com.boostx.app.data.source.GameScannerSource
           return (T) new GameScannerSource(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 11: // com.boostx.app.domain.usecase.MemoryCleaner
-          return (T) new MemoryCleaner(singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.androidMemoryCleanupGatewayProvider.get(), singletonCImpl.androidShizukuMemoryGatewayProvider.get(), singletonCImpl.systemTimeProvider.get(), CoroutinesModule_ProvideDefaultDispatcherFactory.provideDefaultDispatcher());
+          case 12: // com.boostx.app.domain.usecase.MemoryCleaner
+          return (T) new MemoryCleaner(singletonCImpl.memoryRepositoryImplProvider.get(), singletonCImpl.androidMemoryCleanupGatewayProvider.get(), singletonCImpl.androidShizukuMemoryGatewayProvider.get(), singletonCImpl.systemTimeProvider.get(), CoroutinesModule_ProvideDefaultDispatcherFactory.provideDefaultDispatcher(), singletonCImpl.firebaseAnalyticsTrackerProvider.get());
 
-          case 12: // com.boostx.app.data.source.AndroidMemoryCleanupGateway
+          case 13: // com.boostx.app.data.source.AndroidMemoryCleanupGateway
           return (T) new AndroidMemoryCleanupGateway(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.foregroundAppDetectorProvider.get());
 
-          case 13: // com.boostx.app.service.ForegroundAppDetector
+          case 14: // com.boostx.app.service.ForegroundAppDetector
           return (T) new ForegroundAppDetector(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 14: // com.boostx.app.data.shizuku.AndroidShizukuMemoryGateway
+          case 15: // com.boostx.app.data.shizuku.AndroidShizukuMemoryGateway
           return (T) new AndroidShizukuMemoryGateway(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.appPreferencesRepositoryImplProvider.get(), CoroutinesModule_ProvideIoDispatcherFactory.provideIoDispatcher());
 
-          case 15: // com.boostx.app.data.source.SystemTimeProvider
+          case 16: // com.boostx.app.data.source.SystemTimeProvider
           return (T) new SystemTimeProvider();
 
-          case 16: // com.boostx.app.service.ActiveSessionHolder
+          case 17: // com.boostx.app.service.ActiveSessionHolder
           return (T) new ActiveSessionHolder();
 
-          case 17: // com.boostx.app.data.repository.GameRepositoryImpl
+          case 18: // com.boostx.app.data.repository.GameRepositoryImpl
           return (T) new GameRepositoryImpl(singletonCImpl.provideBoostXDatabaseProvider.get(), singletonCImpl.gameDao());
 
-          case 18: // com.boostx.app.data.repository.DeviceTelemetryRepositoryImpl
+          case 19: // com.boostx.app.data.repository.DeviceTelemetryRepositoryImpl
           return (T) new DeviceTelemetryRepositoryImpl(singletonCImpl.memoryInfoSourceProvider.get(), singletonCImpl.batteryInfoSourceProvider.get(), singletonCImpl.thermalInfoSourceProvider.get(), singletonCImpl.networkInfoSourceProvider.get());
 
-          case 19: // com.boostx.app.data.source.BatteryInfoSource
+          case 20: // com.boostx.app.data.source.BatteryInfoSource
           return (T) new BatteryInfoSource(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 20: // com.boostx.app.data.source.ThermalInfoSource
+          case 21: // com.boostx.app.data.source.ThermalInfoSource
           return (T) new ThermalInfoSource(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.batteryInfoSourceProvider.get());
 
-          case 21: // com.boostx.app.data.source.NetworkInfoSource
+          case 22: // com.boostx.app.data.source.NetworkInfoSource
           return (T) new NetworkInfoSource(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 22: // com.boostx.app.data.source.AndroidUsageAccessChecker
+          case 23: // com.boostx.app.data.source.AndroidUsageAccessChecker
           return (T) new AndroidUsageAccessChecker(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 23: // com.boostx.app.data.repository.SessionRepositoryImpl
+          case 24: // com.boostx.app.data.repository.SessionRepositoryImpl
           return (T) new SessionRepositoryImpl(singletonCImpl.provideBoostXDatabaseProvider.get(), singletonCImpl.sessionDao(), singletonCImpl.gameDao());
 
-          case 24: // com.boostx.app.data.source.ToolsSystemSource
+          case 25: // com.boostx.app.data.source.ToolsSystemSource
           return (T) new ToolsSystemSource(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 25: // com.boostx.app.service.CaptureStateHolder
+          case 26: // com.boostx.app.service.CaptureStateHolder
           return (T) new CaptureStateHolder();
 
-          case 26: // com.boostx.app.service.BoostNotificationHelper
+          case 27: // com.boostx.app.service.BoostNotificationHelper
           return (T) new BoostNotificationHelper(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule));
 
-          case 27: // com.boostx.app.service.FloatingOverlayController
+          case 28: // com.boostx.app.service.FloatingOverlayController
           return (T) new FloatingOverlayController(ApplicationContextModule_ProvideContextFactory.provideContext(singletonCImpl.applicationContextModule), singletonCImpl.activeSessionHolderProvider.get(), singletonCImpl.captureStateHolderProvider.get(), singletonCImpl.appPreferencesRepositoryImplProvider.get());
 
           default: throw new AssertionError(id);

@@ -82,21 +82,15 @@ data class MemorySnapshot(
     }
 }
 
-data class MemoryCleanupResult(
-    val before: MemorySnapshot,
-    val after: MemorySnapshot,
-    val freedBytes: Long,
-    val freedMb: Long,
-    val processesSignaled: Int,
-) {
-    val nothingFreed: Boolean get() = freedMb <= 0L
-}
-
 data class BatterySnapshot(
     val percent: Int,
     val temperatureC: Float,
     val isCharging: Boolean,
     val voltageMv: Int,
+    val healthLabel: String = "Unknown",
+    val chargeSource: String = "On battery",
+    val statusLabel: String = "Discharging",
+    val isPowerSaveMode: Boolean = false,
 ) {
     companion object {
         val Empty = BatterySnapshot(

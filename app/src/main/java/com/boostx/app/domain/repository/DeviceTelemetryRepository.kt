@@ -4,7 +4,6 @@ import com.boostx.app.domain.model.BatterySnapshot
 import com.boostx.app.domain.model.ConnectionTestResult
 import com.boostx.app.domain.model.ConnectionType
 import com.boostx.app.domain.model.LiveNetworkStats
-import com.boostx.app.domain.model.MemoryCleanupResult
 import com.boostx.app.domain.model.MemorySnapshot
 import com.boostx.app.domain.model.PingResult
 import com.boostx.app.domain.model.ThermalSnapshot
@@ -12,7 +11,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface DeviceTelemetryRepository {
     fun readMemory(): MemorySnapshot
-    suspend fun freeBackgroundMemory(excludedPackages: Set<String> = emptySet()): MemoryCleanupResult
     fun observeMemory(intervalMs: Long = 2_000L): Flow<MemorySnapshot>
 
     fun readBattery(): BatterySnapshot

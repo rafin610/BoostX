@@ -3,11 +3,13 @@ package com.boostx.app.ui.screens.onboarding
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.boostx.app.domain.analytics.AnalyticsTracker
 import com.boostx.app.domain.repository.AppPreferencesRepository
 import com.boostx.app.util.BoostXPermission
 import com.boostx.app.util.PermissionUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.EnumMap
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,10 +23,16 @@ import kotlinx.coroutines.launch
 class OnboardingViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val appPreferencesRepository: AppPreferencesRepository,
+    private val analyticsTracker: AnalyticsTracker,
 ) : ViewModel() {
 
     private val skippedPermissions = MutableStateFlow<Set<BoostXPermission>>(emptySet())
     private val systemPermissionRevision = MutableStateFlow(0)
+    private val lastKnownGranted = EnumMap<BoostXPermission, Boolean>(BoostXPermission::class.java).apply {
+        for (permission in BoostXPermission.entries) {
+            put(permission, PermissionUtils.isGranted(context, permission))
+        }
+    }
 
     val onboardingCompleted: StateFlow<Boolean?> = appPreferencesRepository
         .observeOnboardingCompleted()
@@ -46,17 +54,37 @@ class OnboardingViewModel @Inject constructor(
     )
 
     fun refreshPermissions() {
+        for (permission in BoostXPermission.entries) {
+            val nowGranted = PermissionUtils.isGranted(context, permission)
+            val prevGranted = lastKnownGranted[permission]
+            if (prevGranted != nowGranted) {
+                lastKnownGranted[permission] = nowGranted
+                analyticsTracker.logPermissionResult(
+                    permissionName = permission.name.lowercase(),
+                    granted = nowGranted,
+                    surface = "onboarding_checklist",
+                )
+            }
+        }
         systemPermissionRevision.update { it + 1 }
     }
 
     fun onAllowClicked(permission: BoostXPermission) {
         skippedPermissions.update { it - permission }
+        analyticsTracker.logFeatureUsed("permission_settings_opened", permission.name.lowercase())
         PermissionUtils.openSystemSettings(context, permission)
     }
 
     fun onNotificationsPromptFinished() {
+        val granted = PermissionUtils.isGranted(context, BoostXPermission.NOTIFICATIONS)
+        lastKnownGranted[BoostXPermission.NOTIFICATIONS] = granted
+        analyticsTracker.logPermissionResult(
+            permissionName = BoostXPermission.NOTIFICATIONS.name.lowercase(),
+            granted = granted,
+            surface = "onboarding_prompt",
+        )
         skippedPermissions.update { current ->
-            if (PermissionUtils.isGranted(context, BoostXPermission.NOTIFICATIONS)) {
+            if (granted) {
                 current - BoostXPermission.NOTIFICATIONS
             } else {
                 current + BoostXPermission.NOTIFICATIONS
@@ -66,6 +94,13 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun skipPermission(permission: BoostXPermission) {
+        if (permission !in skippedPermissions.value) {
+            analyticsTracker.logPermissionResult(
+                permissionName = permission.name.lowercase(),
+                granted = false,
+                surface = "onboarding_skip",
+            )
+        }
         skippedPermissions.update { it + permission }
     }
 
@@ -75,8 +110,16 @@ class OnboardingViewModel @Inject constructor(
 
     fun completeOnboarding() {
         viewModelScope.launch {
+            val wasCompleted = onboardingCompleted.value == true
             appPreferencesRepository.setOnboardingCompleted(true)
+            if (!wasCompleted) {
+                analyticsTracker.logFeatureUsed("onboarding_completed")
+            }
         }
+    }
+
+    fun logScreenView(screenName: String, screenClass: String) {
+        analyticsTracker.logScreenView(screenName = screenName, screenClass = screenClass)
     }
 
     private fun buildUiState(skipped: Set<BoostXPermission>): OnboardingUiState {

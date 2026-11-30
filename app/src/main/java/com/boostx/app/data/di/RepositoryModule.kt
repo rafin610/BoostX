@@ -1,5 +1,6 @@
 package com.boostx.app.data.di
 
+import com.boostx.app.data.analytics.FirebaseAnalyticsTracker
 import com.boostx.app.data.local.datastore.AppSettingsDataStore
 import com.boostx.app.data.local.datastore.KeepListSeedStore
 import com.boostx.app.data.repository.AppPreferencesRepositoryImpl
@@ -18,6 +19,7 @@ import com.boostx.app.data.source.AppIconSource
 import com.boostx.app.data.source.MemoryDataSource
 import com.boostx.app.data.source.MemoryInfoSource
 import com.boostx.app.data.source.SystemTimeProvider
+import com.boostx.app.domain.analytics.AnalyticsTracker
 import com.boostx.app.domain.repository.AppPreferencesRepository
 import com.boostx.app.domain.repository.DeviceTelemetryRepository
 import com.boostx.app.domain.repository.GameRepository
@@ -123,4 +125,10 @@ abstract class RepositoryModule {
     abstract fun bindShizukuMemoryGateway(
         impl: AndroidShizukuMemoryGateway,
     ): ShizukuMemoryGateway
+
+    @Binds
+    @Singleton
+    abstract fun bindAnalyticsTracker(
+        impl: FirebaseAnalyticsTracker,
+    ): AnalyticsTracker
 }

@@ -8,7 +8,6 @@ import com.boostx.app.domain.model.BatterySnapshot
 import com.boostx.app.domain.model.ConnectionTestResult
 import com.boostx.app.domain.model.ConnectionType
 import com.boostx.app.domain.model.LiveNetworkStats
-import com.boostx.app.domain.model.MemoryCleanupResult
 import com.boostx.app.domain.model.MemorySnapshot
 import com.boostx.app.domain.model.PingResult
 import com.boostx.app.domain.model.ThermalSnapshot
@@ -26,11 +25,6 @@ class DeviceTelemetryRepositoryImpl @Inject constructor(
 ) : DeviceTelemetryRepository {
     override fun readMemory(): MemorySnapshot =
         memoryInfoSource.readSnapshot()
-
-    override suspend fun freeBackgroundMemory(
-        excludedPackages: Set<String>,
-    ): MemoryCleanupResult =
-        memoryInfoSource.freeBackgroundMemory(excludedPackages)
 
     override fun observeMemory(intervalMs: Long): Flow<MemorySnapshot> =
         memoryInfoSource.observeMemory(intervalMs)

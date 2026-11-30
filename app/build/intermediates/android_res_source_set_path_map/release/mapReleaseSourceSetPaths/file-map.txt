@@ -1,9 +1,10 @@
 com.boostx.app-pngs-0 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/generated/res/pngs/release
-com.boostx.app-updated_navigation_xml-1 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/generated/updated_navigation_xml/release
-com.boostx.app-packageReleaseResources-2 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
-com.boostx.app-packageReleaseResources-3 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
-com.boostx.app-merged-not-compiled-resources-4 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/merged-not-compiled-resources/release
-com.boostx.app-release-5 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/merged_res/release/mergeReleaseResources
-com.boostx.app-main-6 /media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/res
-com.boostx.app-release-7 /media/ahmedrafin/New Volume/planed projects/BoostX/app/src/release/res
+com.boostx.app-res-1 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/generated/res/processReleaseGoogleServices
+com.boostx.app-updated_navigation_xml-2 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/generated/updated_navigation_xml/release
+com.boostx.app-packageReleaseResources-3 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
+com.boostx.app-packageReleaseResources-4 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
+com.boostx.app-merged-not-compiled-resources-5 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/merged-not-compiled-resources/release
+com.boostx.app-release-6 /media/ahmedrafin/New Volume/planed projects/BoostX/app/build/intermediates/merged_res/release/mergeReleaseResources
+com.boostx.app-main-7 /media/ahmedrafin/New Volume/planed projects/BoostX/app/src/main/res
+com.boostx.app-release-8 /media/ahmedrafin/New Volume/planed projects/BoostX/app/src/release/res
 gradleHome-0 /home/ahmedrafin/.gradle

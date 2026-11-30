@@ -105,6 +105,20 @@ data class UsageTimestampsResult(
     val lastUsedByPackageMs: Map<String, Long>,
 )
 
+data class RecentAppUsageItem(
+    val packageName: String,
+    val appName: String,
+    val lastUsedAtMs: Long,
+    val totalTimeInForegroundMs: Long,
+    val isRecentlyActive: Boolean,
+    val isProtected: Boolean,
+)
+
+data class RecentAppsUsageResult(
+    val usageAccessGranted: Boolean,
+    val items: List<RecentAppUsageItem>,
+)
+
 data class CleanupResult(
     val before: MemorySnapshot,
     val after: MemorySnapshot,
@@ -120,6 +134,7 @@ data class CleanupResult(
     val verdict: String,
     val hint: String? = null,
     val usageAccessMissingFallback: Boolean = false,
+    val androidBackgroundKillRestricted: Boolean = false,
 )
 
 sealed interface CleanupOutcome {

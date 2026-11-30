@@ -1,6 +1,8 @@
 package com.boostx.app.data.source
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.ActivityManager
+import android.app.WallpaperManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.ComponentName
@@ -16,14 +18,19 @@ import android.provider.AlarmClock
 import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
+import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
 import com.boostx.app.domain.model.CleanableAppCandidate
+import com.boostx.app.domain.model.RecentAppUsageItem
+import com.boostx.app.domain.model.RecentAppsUsageResult
 import com.boostx.app.domain.model.UsageTimestampsResult
 import com.boostx.app.domain.repository.MemoryCleanupGateway
 import com.boostx.app.domain.repository.TimeProvider
 import com.boostx.app.service.ForegroundAppDetector
 import com.boostx.app.util.PermissionUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +52,9 @@ class AndroidMemoryCleanupGateway @Inject constructor(
         context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
     private val usageStatsManager =
         context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
+
+    override fun isBackgroundKillRestrictedByPlatform(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 
     override suspend fun getLaunchableApps(): List<CleanableAppCandidate> =
         withContext(Dispatchers.IO) {
@@ -145,6 +155,24 @@ class AndroidMemoryCleanupGateway @Inject constructor(
         protected += resolvePackagesForIntent(pm, Intent(AlarmClock.ACTION_SET_ALARM))
         protected += resolvePackagesForIntent(pm, Intent(AlarmClock.ACTION_SHOW_ALARMS))
 
+        // Protect active accessibility services (screen readers, password managers, assistive tools).
+        runCatching {
+            val am = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+            am?.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+                ?.forEach { serviceInfo ->
+                    serviceInfo.resolveInfo?.serviceInfo?.packageName
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { protected += it }
+                }
+        }
+
+        // Protect active live wallpaper provider if set.
+        runCatching {
+            WallpaperManager.getInstance(context).wallpaperInfo?.packageName
+                ?.takeIf { it.isNotBlank() }
+                ?.let { protected += it }
+        }
+
         protected
     }
 
@@ -170,7 +198,7 @@ class AndroidMemoryCleanupGateway @Inject constructor(
             stats
                 .asSequence()
                 .filter { !it.packageName.isNullOrBlank() && it.packageName !in TRANSIENT_PACKAGES }
-                .maxByOrNull { it.lastTimeUsed }
+                .maxByOrNull { maxOf(it.lastTimeUsed, it.lastTimeVisible) }
                 ?.packageName
         }
 
@@ -192,17 +220,18 @@ class AndroidMemoryCleanupGateway @Inject constructor(
             val stats = runCatching {
                 manager.queryUsageStats(
                     UsageStatsManager.INTERVAL_DAILY,
-                    (nowWallMs - STATS_DAILY_LOOKBACK_MS).coerceAtLeast(0L),
+                    (nowWallMs - STATS_WEEKLY_LOOKBACK_MS).coerceAtLeast(0L),
                     nowWallMs,
                 )
             }.getOrNull().orEmpty()
 
             for (stat in stats) {
                 val pkg = stat.packageName ?: continue
-                if (stat.lastTimeUsed > 0L) {
+                val timestamp = maxOf(stat.lastTimeUsed, stat.lastTimeVisible)
+                if (timestamp > 0L) {
                     val prev = lastUsed[pkg] ?: 0L
-                    if (stat.lastTimeUsed > prev) {
-                        lastUsed[pkg] = stat.lastTimeUsed
+                    if (timestamp > prev) {
+                        lastUsed[pkg] = timestamp
                     }
                 }
             }
@@ -222,9 +251,8 @@ class AndroidMemoryCleanupGateway @Inject constructor(
                     if (!events.getNextEvent(event)) break
                     val pkg = event.packageName ?: continue
                     val isActivityBoundary =
-                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-                            (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED ||
-                                event.eventType == UsageEvents.Event.ACTIVITY_PAUSED)) ||
+                        event.eventType == UsageEvents.Event.ACTIVITY_RESUMED ||
+                            event.eventType == UsageEvents.Event.ACTIVITY_PAUSED ||
                             event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
                             event.eventType == UsageEvents.Event.MOVE_TO_BACKGROUND
                     if (isActivityBoundary && event.timeStamp > 0L) {
@@ -242,9 +270,102 @@ class AndroidMemoryCleanupGateway @Inject constructor(
             )
         }
 
+    override suspend fun getRecentAppsUsage(
+        nowWallMs: Long,
+        protectedPackages: Set<String>,
+        limit: Int,
+    ): RecentAppsUsageResult = withContext(Dispatchers.IO) {
+        if (!PermissionUtils.hasUsageStatsAccess(context)) {
+            return@withContext RecentAppsUsageResult(
+                usageAccessGranted = false,
+                items = emptyList(),
+            )
+        }
+        val manager = usageStatsManager ?: return@withContext RecentAppsUsageResult(
+            usageAccessGranted = false,
+            items = emptyList(),
+        )
+
+        val candidatesByPkg = getLaunchableApps()
+            .asSequence()
+            .filter { !it.isSystemApp && it.packageName != context.packageName }
+            .associateBy { it.packageName }
+
+        val startOfDayMs = Instant.ofEpochMilli(nowWallMs)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+            .atStartOfDay(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
+
+        val aggregated = runCatching {
+            manager.queryAndAggregateUsageStats(
+                minOf(startOfDayMs, nowWallMs - STATS_DAILY_LOOKBACK_MS).coerceAtLeast(0L),
+                nowWallMs,
+            )
+        }.getOrNull().orEmpty()
+
+        val recentEvents = getUsageTimestamps(nowWallMs).lastUsedByPackageMs
+
+        val items = candidatesByPkg.values.mapNotNull { candidate ->
+            val stat = aggregated[candidate.packageName]
+            val lastFromStats = stat?.let { maxOf(it.lastTimeUsed, it.lastTimeVisible) } ?: 0L
+            val lastUsed = maxOf(lastFromStats, recentEvents[candidate.packageName] ?: 0L)
+            val foregroundMs = stat?.totalTimeInForeground ?: 0L
+            if (lastUsed <= 0L && foregroundMs <= 0L) return@mapNotNull null
+
+            val isRecent = lastUsed > 0L && (nowWallMs - lastUsed) <= RECENTLY_ACTIVE_WINDOW_MS
+            RecentAppUsageItem(
+                packageName = candidate.packageName,
+                appName = candidate.name,
+                lastUsedAtMs = lastUsed,
+                totalTimeInForegroundMs = foregroundMs.coerceAtLeast(0L),
+                isRecentlyActive = isRecent,
+                isProtected = candidate.packageName in protectedPackages,
+            )
+        }
+            .sortedWith(
+                compareByDescending<RecentAppUsageItem> { it.lastUsedAtMs }
+                    .thenByDescending { it.totalTimeInForegroundMs },
+            )
+            .take(limit)
+
+        RecentAppsUsageResult(
+            usageAccessGranted = true,
+            items = items,
+        )
+    }
+
+    @Suppress("DEPRECATION")
     override suspend fun killBackgroundPackage(packageName: String): Boolean =
         withContext(Dispatchers.Default) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                packageName != context.packageName
+            ) {
+                // Starting in Android 14 (API 34), ActivityManager.killBackgroundProcesses()
+                // is restricted to the calling app's own processes and is a no-op for other apps.
+                return@withContext false
+            }
+
             val manager = activityManager ?: return@withContext false
+
+            // On Android 10-13 when Usage Access is available, avoid signaling cold apps that
+            // have not even run since last reboot.
+            if (PermissionUtils.hasUsageStatsAccess(context)) {
+                val bootWallMs = (System.currentTimeMillis() - SystemClock.elapsedRealtime())
+                    .coerceAtLeast(0L)
+                val timestamps = getUsageTimestamps(System.currentTimeMillis()).lastUsedByPackageMs
+                val lastUsed = timestamps[packageName] ?: 0L
+                val inRunningList = runCatching {
+                    manager.runningAppProcesses?.any { proc ->
+                        proc.pkgList?.contains(packageName) == true
+                    } == true
+                }.getOrDefault(false)
+                if (!inRunningList && lastUsed < bootWallMs) {
+                    return@withContext false
+                }
+            }
+
             runCatching {
                 manager.killBackgroundProcesses(packageName)
             }.isSuccess
@@ -302,6 +423,8 @@ class AndroidMemoryCleanupGateway @Inject constructor(
         const val FOREGROUND_EVENT_LOOKBACK_MS = 60L * 60L * 1000L
         const val RECENT_EVENT_LOOKBACK_MS = 30L * 60L * 1000L
         const val STATS_DAILY_LOOKBACK_MS = 25L * 60L * 60L * 1000L
+        const val STATS_WEEKLY_LOOKBACK_MS = 7L * 24L * 60L * 60L * 1000L
+        const val RECENTLY_ACTIVE_WINDOW_MS = 15L * 60L * 1000L
 
         val TRANSIENT_PACKAGES = setOf(
             "com.android.systemui",

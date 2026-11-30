@@ -1,9 +1,10 @@
 package com.boostx.app.ui.screens.memory
 
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.boostx.app.data.source.AppIconLoader
+import com.boostx.app.domain.analytics.AnalyticsTracker
+import com.boostx.app.domain.analytics.NoOpAnalyticsTracker
 import com.boostx.app.domain.model.AppMemoryUsageItem
 import com.boostx.app.domain.model.CleanupAggressiveness
 import com.boostx.app.domain.model.CleanupOutcome
@@ -13,6 +14,7 @@ import com.boostx.app.domain.model.CleanupTrigger
 import com.boostx.app.domain.model.MemorySamplingSource
 import com.boostx.app.domain.model.MemorySnapshot
 import com.boostx.app.domain.model.Profile
+import com.boostx.app.domain.model.RecentAppUsageItem
 import com.boostx.app.domain.model.SessionMemorySample
 import com.boostx.app.domain.model.ShizukuAvailability
 import com.boostx.app.domain.repository.AppPreferencesRepository
@@ -21,6 +23,7 @@ import com.boostx.app.domain.repository.ProfileRepository
 import com.boostx.app.domain.repository.ShizukuMemoryGateway
 import com.boostx.app.domain.repository.UsageAccessChecker
 import com.boostx.app.domain.usecase.MemoryCleaner
+import com.boostx.app.service.ActiveSessionHolder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,7 +51,29 @@ class MemoryViewModel @Inject constructor(
     private val shizukuGateway: ShizukuMemoryGateway,
     private val usageAccessChecker: UsageAccessChecker,
     private val appIconLoader: AppIconLoader,
+    private val activeSessionHolder: ActiveSessionHolder,
+    private val analyticsTracker: AnalyticsTracker,
 ) : ViewModel() {
+
+    constructor(
+        memoryRepository: MemoryRepository,
+        profileRepository: ProfileRepository,
+        appPreferencesRepository: AppPreferencesRepository,
+        memoryCleaner: MemoryCleaner,
+        shizukuGateway: ShizukuMemoryGateway,
+        usageAccessChecker: UsageAccessChecker,
+        appIconLoader: AppIconLoader,
+    ) : this(
+        memoryRepository = memoryRepository,
+        profileRepository = profileRepository,
+        appPreferencesRepository = appPreferencesRepository,
+        memoryCleaner = memoryCleaner,
+        shizukuGateway = shizukuGateway,
+        usageAccessChecker = usageAccessChecker,
+        appIconLoader = appIconLoader,
+        activeSessionHolder = ActiveSessionHolder(),
+        analyticsTracker = NoOpAnalyticsTracker,
+    )
 
     private val isScreenVisible = MutableStateFlow(false)
     private val snapshotState = MutableStateFlow(memoryRepository.snapshots.value)
@@ -56,7 +81,11 @@ class MemoryViewModel @Inject constructor(
     private val isCleaning = MutableStateFlow(false)
     private val cooldownSecondsRemaining = MutableStateFlow(0)
     private val cooldownMessage = MutableStateFlow<String?>(null)
+    private val cleanupErrorMessage = MutableStateFlow<String?>(null)
     private val lastCleanupResult = MutableStateFlow<CleanupResult?>(null)
+
+    private val isLoadingRecentApps = MutableStateFlow(false)
+    private val rawRecentApps = MutableStateFlow<List<RecentAppUsageItem>>(emptyList())
 
     private val isShizukuSetupExpanded = MutableStateFlow(false)
     private val isLoadingTopMemoryUsers = MutableStateFlow(false)
@@ -64,10 +93,10 @@ class MemoryViewModel @Inject constructor(
     private val topMemoryUsersError = MutableStateFlow<String?>(null)
     private val shizukuActionMessage = MutableStateFlow<String?>(null)
     private val closingPackages = MutableStateFlow<Set<String>>(emptySet())
-    private val appIcons = MutableStateFlow<Map<String, ImageBitmap>>(emptyMap())
 
     private var cooldownTickerJob: Job? = null
     private var topUsersJob: Job? = null
+    private var recentAppsJob: Job? = null
 
     private val defaultAggressivenessFlow = profileRepository.observeProfile(Profile.DEFAULT_ID)
         .map { it?.cleanupAggressiveness ?: CleanupAggressiveness.BALANCED }
@@ -88,12 +117,14 @@ class MemoryViewModel @Inject constructor(
         isCleaning,
         cooldownSecondsRemaining,
         cooldownMessage,
+        cleanupErrorMessage,
         lastCleanupResult,
-    ) { cleaning, cooldownSec, cooldownMsg, lastResult ->
+    ) { cleaning, cooldownSec, cooldownMsg, errorMsg, lastResult ->
         CleanupInteractionHolder(
             isCleaning = cleaning,
             cooldownSeconds = cooldownSec,
             cooldownMessage = cooldownMsg,
+            errorMessage = errorMsg,
             lastResult = lastResult,
         )
     }
@@ -102,12 +133,35 @@ class MemoryViewModel @Inject constructor(
         memoryRepository.observeKeepCount(),
         memoryRepository.observeRecentCleanups(limit = 20),
         memoryRepository.observeLatestSessionMemorySamples(),
-    ) { keepCount, cleanups, sessionSamples ->
+        isLoadingRecentApps,
+        rawRecentApps,
+    ) { keepCount, cleanups, sessionSamples, loadingRecent, recentList ->
         HistoryHolder(
             protectedCount = keepCount,
             recentCleanups = cleanups,
             sessionSamples = sessionSamples,
+            isLoadingRecentApps = loadingRecent,
+            recentApps = recentList,
         )
+    }
+
+    private val recentAppsUiFlow = combine(
+        historyFlow,
+        memoryRepository.observeKeepPackageNames(),
+        appIconLoader.observeCacheUpdates(),
+    ) { history, keepPackages, _ ->
+        val uiRecent = history.recentApps.map { item ->
+            RecentAppUsageUiItem(
+                packageName = item.packageName,
+                appName = item.appName,
+                lastUsedAtMs = item.lastUsedAtMs,
+                totalTimeInForegroundMs = item.totalTimeInForegroundMs,
+                isRecentlyActive = item.isRecentlyActive,
+                isProtected = item.isProtected || item.packageName in keepPackages,
+                icon = appIconLoader.getCachedIcon(item.packageName),
+            )
+        }
+        history to uiRecent
     }
 
     private val shizukuSectionFlow = combine(
@@ -129,14 +183,14 @@ class MemoryViewModel @Inject constructor(
                 closingPackages = closing,
             )
         },
-        appIcons,
-    ) { enabled, availability, expanded, dynamic, icons ->
+        appIconLoader.observeCacheUpdates(),
+    ) { enabled, availability, expanded, dynamic, _ ->
         val uiItems = dynamic.rawUsers.map { item ->
             TopMemoryUserUiItem(
                 packageName = item.packageName,
                 appName = item.appName,
                 memoryMb = item.memoryMb,
-                icon = icons[item.packageName] ?: appIconLoader.getCachedIcon(item.packageName),
+                icon = appIconLoader.getCachedIcon(item.packageName),
                 isClosing = item.packageName in dynamic.closingPackages,
             )
         }
@@ -154,9 +208,9 @@ class MemoryViewModel @Inject constructor(
     val uiState: StateFlow<MemoryUiState> = combine(
         baseEnvironmentFlow,
         cleanupInteractionFlow,
-        historyFlow,
+        recentAppsUiFlow,
         shizukuSectionFlow,
-    ) { env, interaction, history, shizuku ->
+    ) { env, interaction, (history, recentAppsUi), shizuku ->
         MemoryUiState(
             snapshot = env.snapshot,
             selectedAggressiveness = env.aggressiveness,
@@ -165,9 +219,12 @@ class MemoryViewModel @Inject constructor(
             isCleaning = interaction.isCleaning,
             cooldownSecondsRemaining = interaction.cooldownSeconds,
             cooldownMessage = interaction.cooldownMessage,
+            cleanupErrorMessage = interaction.errorMessage,
             lastCleanupResult = interaction.lastResult,
             recentCleanups = history.recentCleanups,
             lastSessionSamples = history.sessionSamples,
+            isLoadingRecentApps = history.isLoadingRecentApps,
+            recentAppUsages = recentAppsUi,
             shizukuModeEnabled = shizuku.modeEnabled,
             shizukuAvailability = shizuku.availability,
             isShizukuSetupExpanded = shizuku.setupExpanded,
@@ -231,8 +288,22 @@ class MemoryViewModel @Inject constructor(
     fun setScreenVisible(visible: Boolean) {
         isScreenVisible.value = visible
         if (visible) {
-            usageAccessGranted.value = usageAccessChecker.hasUsageStatsAccess()
+            val prevUsage = usageAccessGranted.value
+            val currentUsage = usageAccessChecker.hasUsageStatsAccess()
+            usageAccessGranted.value = currentUsage
+            if (!prevUsage && currentUsage) {
+                analyticsTracker.logPermissionResult(
+                    permissionName = "usage_access",
+                    granted = true,
+                    surface = "memory_screen",
+                )
+            }
             shizukuGateway.refreshAvailability()
+            if (currentUsage) {
+                loadRecentAppsUsageInternal()
+            } else {
+                rawRecentApps.value = emptyList()
+            }
             viewModelScope.launch {
                 val remaining = memoryCleaner.remainingCooldownSeconds()
                 updateCooldownTicker(remaining)
@@ -250,21 +321,32 @@ class MemoryViewModel @Inject constructor(
                 profileRepository.saveProfile(
                     currentDefault.copy(cleanupAggressiveness = level),
                 )
+                analyticsTracker.logFeatureUsed("cleanup_aggressiveness_changed", level.name)
             }
         }
     }
 
     fun onCleanNowClick() {
         if (isCleaning.value) return
+        cleanupErrorMessage.value = null
         viewModelScope.launch {
             isCleaning.value = true
             val selected = uiState.value.selectedAggressiveness
+            val activeGamePkg = activeSessionHolder.sessionState.value
+                .takeIf { it.isActive }
+                ?.packageName
             val outcome = runCatching {
                 memoryCleaner(
                     aggressiveness = selected,
                     trigger = CleanupTrigger.MANUAL,
+                    targetGamePackageName = activeGamePkg,
                 )
-            }.getOrNull()
+            }.getOrElse { error ->
+                isCleaning.value = false
+                cleanupErrorMessage.value = "Memory cleanup could not complete. Try again."
+                analyticsTracker.logNonFatalError("memory_cleaner", error::class.java.simpleName)
+                return@launch
+            }
             isCleaning.value = false
 
             when (outcome) {
@@ -273,6 +355,9 @@ class MemoryViewModel @Inject constructor(
                     snapshotState.value = outcome.result.after
                     cooldownMessage.value = null
                     updateCooldownTicker(memoryCleaner.remainingCooldownSeconds())
+                    if (usageAccessGranted.value) {
+                        loadRecentAppsUsageInternal()
+                    }
                     if (
                         uiState.value.shizukuModeEnabled &&
                         uiState.value.shizukuAvailability == ShizukuAvailability.READY
@@ -284,7 +369,7 @@ class MemoryViewModel @Inject constructor(
                     cooldownMessage.value = outcome.message
                     updateCooldownTicker(outcome.remainingSeconds)
                 }
-                is CleanupOutcome.AlreadyCleanedForSession, null -> Unit
+                is CleanupOutcome.AlreadyCleanedForSession -> Unit
             }
         }
     }
@@ -295,8 +380,9 @@ class MemoryViewModel @Inject constructor(
         val availability = shizukuGateway.refreshAvailability()
         viewModelScope.launch {
             appPreferencesRepository.setShizukuModeEnabled(true)
+            analyticsTracker.logAdvancedModeEnabled(availability)
             if (availability == ShizukuAvailability.PERMISSION_NOT_GRANTED) {
-                shizukuGateway.requestPermission()
+                requestShizukuPermissionInternal()
             } else if (availability == ShizukuAvailability.READY) {
                 loadTopMemoryUsersInternal()
             }
@@ -311,10 +397,12 @@ class MemoryViewModel @Inject constructor(
             if (!enabled) {
                 rawTopMemoryUsers.value = emptyList()
                 topMemoryUsersError.value = null
+                analyticsTracker.logFeatureUsed("shizuku_mode_disabled")
             } else {
                 val availability = shizukuGateway.refreshAvailability()
+                analyticsTracker.logAdvancedModeEnabled(availability)
                 if (availability == ShizukuAvailability.PERMISSION_NOT_GRANTED) {
-                    shizukuGateway.requestPermission()
+                    requestShizukuPermissionInternal()
                 } else if (availability == ShizukuAvailability.READY) {
                     loadTopMemoryUsersInternal()
                 }
@@ -323,6 +411,15 @@ class MemoryViewModel @Inject constructor(
     }
 
     fun onRequestShizukuPermission() {
+        requestShizukuPermissionInternal()
+    }
+
+    private fun requestShizukuPermissionInternal() {
+        if (shizukuGateway.shouldShowPermissionRationale()) {
+            shizukuActionMessage.value =
+                "Permission was denied earlier. Open Shizuku → Authorized applications to allow BoostX."
+            return
+        }
         shizukuGateway.requestPermission()
     }
 
@@ -332,9 +429,41 @@ class MemoryViewModel @Inject constructor(
 
     fun onRefreshShizukuAndTopUsers() {
         shizukuActionMessage.value = null
+        val prevUsage = usageAccessGranted.value
+        val currentUsage = usageAccessChecker.hasUsageStatsAccess()
+        usageAccessGranted.value = currentUsage
+        if (!prevUsage && currentUsage) {
+            analyticsTracker.logPermissionResult("usage_access", true, "memory_screen")
+        }
+        if (currentUsage) {
+            loadRecentAppsUsageInternal()
+        }
+
+        val prevAvailability = shizukuGateway.availability.value
         val availability = shizukuGateway.refreshAvailability()
-        if (availability == ShizukuAvailability.READY && uiState.value.shizukuModeEnabled) {
+        if (
+            availability == ShizukuAvailability.READY &&
+            uiState.value.shizukuModeEnabled &&
+            prevAvailability == ShizukuAvailability.READY
+        ) {
             loadTopMemoryUsersInternal()
+        }
+    }
+
+    fun onRefreshRecentApps() {
+        val currentUsage = usageAccessChecker.hasUsageStatsAccess()
+        usageAccessGranted.value = currentUsage
+        if (currentUsage) {
+            loadRecentAppsUsageInternal()
+        } else {
+            rawRecentApps.value = emptyList()
+        }
+    }
+
+    fun onToggleKeepApp(packageName: String, keep: Boolean) {
+        viewModelScope.launch {
+            memoryRepository.setAppKept(packageName = packageName, kept = keep)
+            analyticsTracker.logFeatureUsed("keep_running_toggled", if (keep) "keep" else "unkeep")
         }
     }
 
@@ -350,12 +479,34 @@ class MemoryViewModel @Inject constructor(
             if (result != null) {
                 shizukuActionMessage.value = result.message
                 snapshotState.value = memoryRepository.snapshots.value
+                analyticsTracker.logFeatureUsed(
+                    featureName = "top_memory_close_app",
+                    detail = if (result.closed) "closed" else "not_closed",
+                )
                 if (result.closed) {
                     rawTopMemoryUsers.update { list ->
                         list.filterNot { it.packageName == packageName }
                     }
                     loadTopMemoryUsersInternal()
                 }
+            }
+        }
+    }
+
+    private fun loadRecentAppsUsageInternal() {
+        recentAppsJob?.cancel()
+        recentAppsJob = viewModelScope.launch {
+            if (rawRecentApps.value.isEmpty()) {
+                isLoadingRecentApps.value = true
+            }
+            val result = runCatching {
+                memoryCleaner.loadRecentAppsUsage(limit = 12)
+            }.getOrNull()
+            isLoadingRecentApps.value = false
+            if (result != null) {
+                usageAccessGranted.value = result.usageAccessGranted
+                rawRecentApps.value = result.items
+                appIconLoader.preloadIcons(result.items.map { it.packageName })
             }
         }
     }
@@ -376,15 +527,7 @@ class MemoryViewModel @Inject constructor(
             }
             rawTopMemoryUsers.value = result.items
             topMemoryUsersError.value = result.errorMessage
-
-            val currentIcons = appIcons.value
-            result.items.forEach { item ->
-                if (item.packageName !in currentIcons) {
-                    appIconLoader.loadIcon(item.packageName)?.let { bitmap ->
-                        appIcons.update { existing -> existing + (item.packageName to bitmap) }
-                    }
-                }
-            }
+            appIconLoader.preloadIcons(result.items.map { it.packageName })
         }
     }
 
@@ -426,6 +569,7 @@ class MemoryViewModel @Inject constructor(
         val isCleaning: Boolean,
         val cooldownSeconds: Int,
         val cooldownMessage: String?,
+        val errorMessage: String?,
         val lastResult: CleanupResult?,
     )
 
@@ -433,6 +577,8 @@ class MemoryViewModel @Inject constructor(
         val protectedCount: Int,
         val recentCleanups: List<CleanupRun>,
         val sessionSamples: List<SessionMemorySample>,
+        val isLoadingRecentApps: Boolean,
+        val recentApps: List<RecentAppUsageItem>,
     )
 
     private data class ShizukuDynamicState(

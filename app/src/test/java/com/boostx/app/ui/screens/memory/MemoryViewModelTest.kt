@@ -2,6 +2,9 @@ package com.boostx.app.ui.screens.memory
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.boostx.app.data.source.AppIconLoader
+import com.boostx.app.domain.analytics.AnalyticsTracker
+import com.boostx.app.domain.analytics.NoOpAnalyticsTracker
+import com.boostx.app.domain.model.ActiveSessionState
 import com.boostx.app.domain.model.CleanableAppCandidate
 import com.boostx.app.domain.model.CleanupAggressiveness
 import com.boostx.app.domain.model.CleanupRun
@@ -11,6 +14,8 @@ import com.boostx.app.domain.model.MemorySamplingSource
 import com.boostx.app.domain.model.MemorySnapshot
 import com.boostx.app.domain.model.OverlayConfig
 import com.boostx.app.domain.model.Profile
+import com.boostx.app.domain.model.RecentAppUsageItem
+import com.boostx.app.domain.model.RecentAppsUsageResult
 import com.boostx.app.domain.model.SavedSystemSettingsSnapshot
 import com.boostx.app.domain.model.SessionMemorySample
 import com.boostx.app.domain.model.ShizukuAvailability
@@ -24,6 +29,7 @@ import com.boostx.app.domain.repository.ProfileRepository
 import com.boostx.app.domain.repository.TimeProvider
 import com.boostx.app.domain.repository.UsageAccessChecker
 import com.boostx.app.domain.usecase.MemoryCleaner
+import com.boostx.app.service.ActiveSessionHolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -203,6 +209,101 @@ class MemoryViewModelTest {
         }
     }
 
+    @Test
+    fun cleanNow_protectsCurrentlyActiveGamePackageDuringActiveSession() {
+        val dispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(dispatcher)
+        try {
+            runTest(dispatcher) {
+                val gateway = FakeGateway(
+                    apps = listOf(
+                        CleanableAppCandidate("com.game.active", "Active Game", isSystemApp = false, isLaunchable = true),
+                        CleanableAppCandidate("com.example.bg", "Other App", isSystemApp = false, isLaunchable = true),
+                    ),
+                )
+                val sessionHolder = ActiveSessionHolder().apply {
+                    setSession(
+                        ActiveSessionState(
+                            isActive = true,
+                            packageName = "com.game.active",
+                            gameName = "Active Game",
+                        ),
+                    )
+                }
+                val vm = createViewModel(
+                    cleanupGateway = gateway,
+                    activeSessionHolder = sessionHolder,
+                    dispatcher = dispatcher,
+                )
+                val collectJob = launch { vm.uiState.collect {} }
+                vm.onSelectAggressiveness(CleanupAggressiveness.STRONG)
+                vm.setScreenVisible(true)
+                runCurrent()
+
+                vm.onCleanNowClick()
+                runCurrent()
+                advanceTimeBy(3_000L)
+                runCurrent()
+
+                assertFalse("com.game.active" in gateway.killedPackages)
+                assertTrue("com.example.bg" in gateway.killedPackages)
+                collectJob.cancel()
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun recentApps_loadsUsageAndTogglesKeepProtection() {
+        val dispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(dispatcher)
+        try {
+            runTest(dispatcher) {
+                val repo = FakeViewModelMemoryRepo()
+                val recentItems = listOf(
+                    RecentAppUsageItem(
+                        packageName = "com.example.chat",
+                        appName = "ChatApp",
+                        lastUsedAtMs = 9_999_900_000L,
+                        totalTimeInForegroundMs = 1_200_000L,
+                        isRecentlyActive = true,
+                        isProtected = false,
+                    ),
+                )
+                val gateway = FakeGateway(recentItems = recentItems)
+                val events = mutableListOf<String>()
+                val tracker = object : AnalyticsTracker by NoOpAnalyticsTracker {
+                    override fun logFeatureUsed(featureName: String, detail: String?) {
+                        events += "$featureName:${detail.orEmpty()}"
+                    }
+                }
+                val vm = createViewModel(
+                    memoryRepo = repo,
+                    cleanupGateway = gateway,
+                    usageGranted = true,
+                    analyticsTracker = tracker,
+                    dispatcher = dispatcher,
+                )
+                val collectJob = launch { vm.uiState.collect {} }
+                vm.setScreenVisible(true)
+                runCurrent()
+
+                assertEquals(1, vm.uiState.value.recentAppUsages.size)
+                assertFalse(vm.uiState.value.recentAppUsages[0].isProtected)
+
+                vm.onToggleKeepApp("com.example.chat", true)
+                runCurrent()
+
+                assertTrue(vm.uiState.value.recentAppUsages[0].isProtected)
+                assertTrue("keep_running_toggled:keep" in events)
+                collectJob.cancel()
+            }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     private fun TestScope.createViewModel(
         memoryRepo: FakeViewModelMemoryRepo = FakeViewModelMemoryRepo(),
         profileRepo: FakeProfileRepository = FakeProfileRepository(),
@@ -210,6 +311,8 @@ class MemoryViewModelTest {
         cleanupGateway: FakeGateway = FakeGateway(),
         shizukuGateway: FakeShizukuGateway = FakeShizukuGateway(shizukuModeFlow = prefsRepo.shizukuModeFlow),
         usageGranted: Boolean = true,
+        activeSessionHolder: ActiveSessionHolder = ActiveSessionHolder(),
+        analyticsTracker: AnalyticsTracker = NoOpAnalyticsTracker,
         dispatcher: kotlinx.coroutines.CoroutineDispatcher,
     ): MemoryViewModel {
         val timeProvider = object : TimeProvider {
@@ -222,6 +325,7 @@ class MemoryViewModelTest {
             shizukuGateway = shizukuGateway,
             timeProvider = timeProvider,
             workerDispatcher = dispatcher,
+            analyticsTracker = analyticsTracker,
         )
         return MemoryViewModel(
             memoryRepository = memoryRepo,
@@ -233,6 +337,8 @@ class MemoryViewModelTest {
                 override fun hasUsageStatsAccess(): Boolean = usageGranted
             },
             appIconLoader = FakeIconLoader,
+            activeSessionHolder = activeSessionHolder,
+            analyticsTracker = analyticsTracker,
         )
     }
 
@@ -299,13 +405,29 @@ class MemoryViewModelTest {
         private val apps: List<CleanableAppCandidate> = listOf(
             CleanableAppCandidate("com.example.a", "App A", isSystemApp = false, isLaunchable = true),
         ),
+        private val recentItems: List<RecentAppUsageItem> = emptyList(),
     ) : MemoryCleanupGateway {
+        val killedPackages = mutableListOf<String>()
+
         override suspend fun getLaunchableApps(): List<CleanableAppCandidate> = apps
         override suspend fun getBuiltInProtectedPackages(): Set<String> = emptySet()
         override suspend fun getForegroundPackage(nowWallMs: Long): String? = null
         override suspend fun getUsageTimestamps(nowWallMs: Long): UsageTimestampsResult =
             UsageTimestampsResult(true, emptyMap())
-        override suspend fun killBackgroundPackage(packageName: String): Boolean = true
+        override suspend fun killBackgroundPackage(packageName: String): Boolean {
+            killedPackages += packageName
+            return true
+        }
+        override suspend fun getRecentAppsUsage(
+            nowWallMs: Long,
+            protectedPackages: Set<String>,
+            limit: Int,
+        ): RecentAppsUsageResult = RecentAppsUsageResult(
+            usageAccessGranted = true,
+            items = recentItems.map { item ->
+                item.copy(isProtected = item.packageName in protectedPackages)
+            },
+        )
     }
 
     private class FakeProfileRepository : ProfileRepository {
@@ -376,7 +498,13 @@ class MemoryViewModelTest {
         override fun observeKeepPackageNames(): Flow<Set<String>> = keepSet
         override fun observeKeepCount(): Flow<Int> = keepSet.map { it.size }
         override suspend fun getKeepPackageNames(): Set<String> = keepSet.value
-        override suspend fun setAppKept(packageName: String, kept: Boolean) = Unit
+        override suspend fun setAppKept(packageName: String, kept: Boolean) {
+            keepSet.value = if (kept) {
+                keepSet.value + packageName
+            } else {
+                keepSet.value - packageName
+            }
+        }
         override suspend fun seedKeepListIfNeeded(defaultPackages: Collection<String>) = Unit
         override fun observeLatestSessionMemorySamples(): Flow<List<SessionMemorySample>> = samplesFlow
         override fun observeAllSessionMemorySamples(): Flow<List<SessionMemorySample>> = samplesFlow

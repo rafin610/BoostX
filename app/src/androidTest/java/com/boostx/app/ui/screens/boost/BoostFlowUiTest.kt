@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.platform.app.InstrumentationRegistry
+import com.boostx.app.domain.analytics.NoOpAnalyticsTracker
 import com.boostx.app.domain.model.CleanableAppCandidate
 import com.boostx.app.domain.model.CleanupAggressiveness
 import com.boostx.app.domain.model.CleanupMode
@@ -204,6 +205,7 @@ class BoostFlowUiTest {
             prepareBoostSessionUseCase = prepareUseCase,
             restoreSystemSettingsUseCase = RestoreSystemSettingsUseCase(settingsController),
             activeSessionHolder = ActiveSessionHolder(),
+            analyticsTracker = NoOpAnalyticsTracker,
         )
     }
 

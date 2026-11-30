@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.boostx.app.util.FormatUtilsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:53.017Z" hostname="pop-os" time="0.007">
+<testsuite name="com.boostx.app.util.FormatUtilsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-11-30T09:02:46.435Z" hostname="pop-os" time="0.006">
   <properties/>
   <testcase name="formatTemperatureC_formatsWholeAndTenthsDegrees" classname="com.boostx.app.util.FormatUtilsTest" time="0.001"/>
-  <testcase name="formatMemoryGb_formatsTenthsAccurately" classname="com.boostx.app.util.FormatUtilsTest" time="0.0"/>
+  <testcase name="formatMemoryGb_formatsTenthsAccurately" classname="com.boostx.app.util.FormatUtilsTest" time="0.001"/>
   <testcase name="formatRelativeCleanupTime_formatsMinutesHoursAndJustNow" classname="com.boostx.app.util.FormatUtilsTest" time="0.0"/>
-  <testcase name="formatTotalMemoryGb_snapsNearIntegersAndKeepsFractions" classname="com.boostx.app.util.FormatUtilsTest" time="0.0"/>
+  <testcase name="formatTotalMemoryGb_snapsNearIntegersAndKeepsFractions" classname="com.boostx.app.util.FormatUtilsTest" time="0.001"/>
   <testcase name="formatProtectedAppsCount_handlesSingularAndPlural" classname="com.boostx.app.util.FormatUtilsTest" time="0.0"/>
   <testcase name="formatStorageSize_scalesBytesToGigabytes" classname="com.boostx.app.util.FormatUtilsTest" time="0.001"/>
   <testcase name="formatRelativeLastPlayed_handlesNullAndRecentTimestamps" classname="com.boostx.app.util.FormatUtilsTest" time="0.001"/>
-  <testcase name="formatDurationShort_formatsHoursAndMinutesCleanly" classname="com.boostx.app.util.FormatUtilsTest" time="0.0"/>
-  <testcase name="formatMemoryAmountAndDelta_handlesPositiveZeroNegativeAndGb" classname="com.boostx.app.util.FormatUtilsTest" time="0.003"/>
+  <testcase name="formatDurationShort_formatsHoursAndMinutesCleanly" classname="com.boostx.app.util.FormatUtilsTest" time="0.001"/>
+  <testcase name="formatMemoryAmountAndDelta_handlesPositiveZeroNegativeAndGb" classname="com.boostx.app.util.FormatUtilsTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,10 +1,10 @@
 {
     "logs": [
         {
-            "outputFile": "com.boostx.app-mergeDebugResources-50:/values-v30/values-v30.xml",
+            "outputFile": "com.boostx.app-mergeDebugResources-57:/values-v30/values-v30.xml",
             "map": [
                 {
-                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/69c4730d46c553112fc12637ac6d8093/transformed/material3/res/values-v30/values-v30.xml",
+                    "source": "/home/ahmedrafin/.gradle/caches/9.8.2/transforms/b946001e0c815100b6b377a03115ea09/transformed/material3/res/values-v30/values-v30.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",

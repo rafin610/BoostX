@@ -26,4 +26,11 @@ interface AppPreferencesRepository {
     fun observeShizukuModeEnabled(): Flow<Boolean>
     suspend fun isShizukuModeEnabled(): Boolean
     suspend fun setShizukuModeEnabled(enabled: Boolean)
+
+    fun observeAnalyticsEnabled(): Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
+    suspend fun isAnalyticsEnabled(): Boolean = true
+    suspend fun setAnalyticsEnabled(enabled: Boolean) = Unit
+
+    suspend fun isInitialGamesScanned(): Boolean = false
+    suspend fun setInitialGamesScanned(scanned: Boolean) = Unit
 }

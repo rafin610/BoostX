@@ -81,6 +81,10 @@ class AppSettingsDataStore @Inject constructor(
         prefs[KEY_SHIZUKU_MODE_ENABLED] ?: false
     }
 
+    val analyticsEnabled: Flow<Boolean> = safePreferences.map { prefs ->
+        prefs[KEY_ANALYTICS_ENABLED] ?: true
+    }
+
     suspend fun setOnboardingCompleted(completed: Boolean) {
         dataStore.edit { prefs ->
             prefs[KEY_ONBOARDING_COMPLETED] = completed
@@ -93,6 +97,24 @@ class AppSettingsDataStore @Inject constructor(
     suspend fun setShizukuModeEnabled(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[KEY_SHIZUKU_MODE_ENABLED] = enabled
+        }
+    }
+
+    suspend fun isAnalyticsEnabled(): Boolean =
+        safePreferences.first()[KEY_ANALYTICS_ENABLED] ?: true
+
+    suspend fun setAnalyticsEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_ANALYTICS_ENABLED] = enabled
+        }
+    }
+
+    suspend fun isInitialGamesScanned(): Boolean =
+        safePreferences.first()[KEY_INITIAL_GAMES_SCANNED] ?: false
+
+    suspend fun setInitialGamesScanned(scanned: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[KEY_INITIAL_GAMES_SCANNED] = scanned
         }
     }
 
@@ -263,5 +285,7 @@ class AppSettingsDataStore @Inject constructor(
         val KEY_SAVED_USER_ROTATION = intPreferencesKey("saved_user_rotation")
 
         val KEY_SHIZUKU_MODE_ENABLED = booleanPreferencesKey("shizuku_mode_enabled")
+        val KEY_ANALYTICS_ENABLED = booleanPreferencesKey("analytics_enabled")
+        val KEY_INITIAL_GAMES_SCANNED = booleanPreferencesKey("initial_games_scanned")
     }
 }

@@ -1,6 +1,7 @@
 package com.boostx.app.service;
 
 import com.boostx.app.data.source.AppIconSource;
+import com.boostx.app.domain.analytics.AnalyticsTracker;
 import com.boostx.app.domain.repository.AppPreferencesRepository;
 import com.boostx.app.domain.repository.DeviceTelemetryRepository;
 import com.boostx.app.domain.repository.MemoryRepository;
@@ -55,6 +56,8 @@ public final class SessionMonitorService_MembersInjector implements MembersInjec
 
   private final Provider<MemoryCleaner> memoryCleanerProvider;
 
+  private final Provider<AnalyticsTracker> analyticsTrackerProvider;
+
   private SessionMonitorService_MembersInjector(
       Provider<ProfileRepository> profileRepositoryProvider,
       Provider<SessionRepository> sessionRepositoryProvider,
@@ -67,7 +70,8 @@ public final class SessionMonitorService_MembersInjector implements MembersInjec
       Provider<FloatingOverlayController> floatingOverlayControllerProvider,
       Provider<AppIconSource> appIconSourceProvider,
       Provider<MemoryRepository> memoryRepositoryProvider,
-      Provider<MemoryCleaner> memoryCleanerProvider) {
+      Provider<MemoryCleaner> memoryCleanerProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
     this.profileRepositoryProvider = profileRepositoryProvider;
     this.sessionRepositoryProvider = sessionRepositoryProvider;
     this.preferencesRepositoryProvider = preferencesRepositoryProvider;
@@ -80,6 +84,7 @@ public final class SessionMonitorService_MembersInjector implements MembersInjec
     this.appIconSourceProvider = appIconSourceProvider;
     this.memoryRepositoryProvider = memoryRepositoryProvider;
     this.memoryCleanerProvider = memoryCleanerProvider;
+    this.analyticsTrackerProvider = analyticsTrackerProvider;
   }
 
   @Override
@@ -96,6 +101,7 @@ public final class SessionMonitorService_MembersInjector implements MembersInjec
     injectAppIconSource(instance, appIconSourceProvider.get());
     injectMemoryRepository(instance, memoryRepositoryProvider.get());
     injectMemoryCleaner(instance, memoryCleanerProvider.get());
+    injectAnalyticsTracker(instance, analyticsTrackerProvider.get());
   }
 
   public static MembersInjector<SessionMonitorService> create(
@@ -110,8 +116,9 @@ public final class SessionMonitorService_MembersInjector implements MembersInjec
       Provider<FloatingOverlayController> floatingOverlayControllerProvider,
       Provider<AppIconSource> appIconSourceProvider,
       Provider<MemoryRepository> memoryRepositoryProvider,
-      Provider<MemoryCleaner> memoryCleanerProvider) {
-    return new SessionMonitorService_MembersInjector(profileRepositoryProvider, sessionRepositoryProvider, preferencesRepositoryProvider, telemetryRepositoryProvider, restoreSystemSettingsUseCaseProvider, activeSessionHolderProvider, notificationHelperProvider, foregroundAppDetectorProvider, floatingOverlayControllerProvider, appIconSourceProvider, memoryRepositoryProvider, memoryCleanerProvider);
+      Provider<MemoryCleaner> memoryCleanerProvider,
+      Provider<AnalyticsTracker> analyticsTrackerProvider) {
+    return new SessionMonitorService_MembersInjector(profileRepositoryProvider, sessionRepositoryProvider, preferencesRepositoryProvider, telemetryRepositoryProvider, restoreSystemSettingsUseCaseProvider, activeSessionHolderProvider, notificationHelperProvider, foregroundAppDetectorProvider, floatingOverlayControllerProvider, appIconSourceProvider, memoryRepositoryProvider, memoryCleanerProvider, analyticsTrackerProvider);
   }
 
   @InjectedFieldSignature("com.boostx.app.service.SessionMonitorService.profileRepository")
@@ -184,5 +191,11 @@ public final class SessionMonitorService_MembersInjector implements MembersInjec
   public static void injectMemoryCleaner(SessionMonitorService instance,
       MemoryCleaner memoryCleaner) {
     instance.memoryCleaner = memoryCleaner;
+  }
+
+  @InjectedFieldSignature("com.boostx.app.service.SessionMonitorService.analyticsTracker")
+  public static void injectAnalyticsTracker(SessionMonitorService instance,
+      AnalyticsTracker analyticsTracker) {
+    instance.analyticsTracker = analyticsTracker;
   }
 }

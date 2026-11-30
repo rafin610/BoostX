@@ -1,20 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.boostx.app.domain.usecase.MemoryCleanerTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-11-28T05:19:52.586Z" hostname="pop-os" time="0.092">
+<testsuite name="com.boostx.app.domain.usecase.MemoryCleanerTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-11-30T09:02:45.870Z" hostname="pop-os" time="0.136">
   <properties/>
-  <testcase name="computeMedian_handlesOddEvenAndSingleValues" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.001"/>
-  <testcase name="clean_fallsBackToNormalKillAndRecordsNormalMode_whenShizukuFailsOrTimesOut" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.026"/>
-  <testcase name="closeAppFromTopList_refusesKeepAndProtectedAppsEvenWithShizuku" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.008"/>
+  <testcase name="computeMedian_handlesOddEvenAndSingleValues" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.002"/>
+  <testcase name="clean_fallsBackToNormalKillAndRecordsNormalMode_whenShizukuFailsOrTimesOut" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.044"/>
+  <testcase name="closeAppFromTopList_refusesKeepAndProtectedAppsEvenWithShizuku" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.009"/>
   <testcase name="clean_usesMedianBaselineAndMedianAfterSamplesAndSavesCleanupRun" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.004"/>
-  <testcase name="clean_reportsPlainLeanVerdictWhenSmallAmountFreed" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.003"/>
-  <testcase name="clean_enforces60SecondCooldownAndAllowsAfterCooldownExpires" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.011"/>
-  <testcase name="clean_reportsZeroAndNegativeFreedMbHonestlyWithoutClamping" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.008"/>
-  <testcase name="clean_allowsAtMostOneAutomaticPreLaunchCleanupPerSessionWhileManualRemainsAvailable" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.005"/>
-  <testcase name="clean_fallsBackToStrongWhenUsageAccessMissingForLightOrBalanced" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.004"/>
-  <testcase name="clean_seedsKeepListDefaultsOnlyOnceBeforeFiltering" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.004"/>
+  <testcase name="clean_reportsPlainLeanVerdictWhenSmallAmountFreed" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.004"/>
+  <testcase name="clean_enforces60SecondCooldownAndAllowsAfterCooldownExpires" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.008"/>
+  <testcase name="clean_reportsZeroAndNegativeFreedMbHonestlyWithoutClamping" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.013"/>
+  <testcase name="clean_withShizukuPrefiltersNonRunningCandidatesUsingDumpsysEntries" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.004"/>
+  <testcase name="clean_reportsAndroid14PlatformRestrictionHonestlyWithoutKillingOrFakeCount" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.003"/>
+  <testcase name="clean_allowsAtMostOneAutomaticPreLaunchCleanupPerSessionWhileManualRemainsAvailable" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.004"/>
+  <testcase name="clean_fallsBackToStrongWhenUsageAccessMissingForLightOrBalanced" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.003"/>
+  <testcase name="clean_logsStartedCompletedAndFailedEventsToAnalyticsTracker" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.019"/>
+  <testcase name="clean_seedsKeepListDefaultsOnlyOnceBeforeFiltering" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.003"/>
   <testcase name="clean_usesShizukuForceStopAndRecordsShizukuMode_whenReadyAndEnabled" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.004"/>
-  <testcase name="clean_neverKillsProtectedKeepForegroundTargetGameOrSystemApps" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.004"/>
+  <testcase name="clean_neverKillsProtectedKeepForegroundTargetGameOrSystemApps" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.003"/>
   <testcase name="clean_appliesLightBalancedStrongAggressivenessFilters" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.003"/>
-  <testcase name="clean_showsHintOnlyWhenTwoConsecutiveRunsFreeNothing" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.006"/>
+  <testcase name="clean_showsHintOnlyWhenTwoConsecutiveRunsFreeNothing" classname="com.boostx.app.domain.usecase.MemoryCleanerTest" time="0.005"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

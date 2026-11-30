@@ -112,7 +112,12 @@
     <string name="onboarding_allow">Allow</string>
     <string name="onboarding_allowed">Allowed</string>
     <string name="onboarding_permissions_title">Choose your permissions</string>
-    <string name="onboarding_permissions_subtitle">Everything works offline on your device. Skip any permission you don’t need.</string>
+    <string name="onboarding_permissions_subtitle">Optimization works offline on your device. Optional anonymous diagnostics can be turned off anytime in Tools. Skip any permission you don’t need.</string>
+
+    <string name="tools_battery_thermal">Battery &amp; thermal</string>
+    <string name="tools_privacy_diagnostics">Privacy &amp; diagnostics</string>
+    <string name="tools_analytics_title">Anonymous usage &amp; error analytics</string>
+    <string name="tools_analytics_desc">Sends privacy-safe screen and feature usage counts to Firebase Analytics. Never logs installed apps or personal data.</string>
 
     <string name="keep_running_title">Keep running</string>
     <string name="keep_running_subtitle">Apps switched on here are never closed when freeing memory. System apps, your launcher, keyboard, phone, SMS and clock are always protected.</string>
@@ -140,4 +145,12 @@
     <string name="memory_shizuku_step_install">1. Install Shizuku from the Play Store or official site.</string>
     <string name="memory_shizuku_step_start">2. Open Shizuku and start it using Wireless debugging.</string>
     <string name="memory_shizuku_step_allow">3. Tap Allow when prompted for BoostX permission.</string>
+    <string name="memory_shizuku_step_wireless">On Android 11+, enable Developer options → Wireless debugging to start Shizuku without a PC.</string>
+    <string name="memory_shizuku_developer_options">Developer options</string>
+    <string name="memory_recent_activity">Recent app activity</string>
+    <string name="memory_recent_activity_desc">Read natively via Android UsageStatsManager. Toggle Keep running or open App info to force-stop individually.</string>
+    <string name="memory_recent_activity_usage_prompt">Allow Usage access to inspect recent app activity and foreground time without Shizuku.</string>
+    <string name="memory_recent_activity_empty">No recent user apps recorded in the last 24 hours.</string>
+    <string name="memory_app_info">App info</string>
+    <string name="memory_active_now">Active recently</string>
 </resources>

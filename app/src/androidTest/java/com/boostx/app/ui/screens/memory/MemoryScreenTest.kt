@@ -1,10 +1,13 @@
 package com.boostx.app.ui.screens.memory
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import com.boostx.app.domain.model.CleanupAggressiveness
 import com.boostx.app.domain.model.CleanupMode
 import com.boostx.app.domain.model.CleanupResult
@@ -67,10 +70,16 @@ class MemoryScreenTest {
         composeRule.onNodeWithText("Closed 12 apps").assertIsDisplayed()
         composeRule.onNodeWithText("Apps will reopen when you need them.").assertIsDisplayed()
         composeRule.onNodeWithText("Undo").assertDoesNotExist()
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("6 apps are protected"))
         composeRule.onNodeWithText("6 apps are protected").assertIsDisplayed()
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Turn on Shizuku mode to see which apps use the most memory"))
         composeRule.onNodeWithText("Turn on Shizuku mode to see which apps use the most memory")
             .assertIsDisplayed()
         composeRule.onNodeWithText("Set up").assertIsDisplayed()
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("No cleanups yet. Run your first one above."))
         composeRule.onNodeWithText("No cleanups yet. Run your first one above.").assertIsDisplayed()
     }
 
@@ -106,6 +115,8 @@ class MemoryScreenTest {
             }
         }
 
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("TikTok"))
         composeRule.onNodeWithText("Top memory users").assertIsDisplayed()
         composeRule.onNodeWithText("Shizuku").assertIsDisplayed()
         composeRule.onNodeWithText("TikTok").assertIsDisplayed()
@@ -115,5 +126,68 @@ class MemoryScreenTest {
             .performClick()
 
         assertEquals("com.zhiliaoapp.musically", closedPkg)
+    }
+
+    @Test
+    fun memoryScreen_displaysAndroid14RestrictedResultAndShizukuFreeRecentApps() {
+        val beforeSnap = MemorySnapshot.fromMb(8192L, 3100L, ownFootprintMb = 42L)
+        val afterSnap = MemorySnapshot.fromMb(8192L, 3100L, ownFootprintMb = 42L)
+        var openedAppPkg: String? = null
+        var toggledPkg: Pair<String, Boolean>? = null
+
+        composeRule.setContent {
+            BoostXTheme(reduceMotionOverride = true) {
+                MemoryScreen(
+                    uiState = MemoryUiState(
+                        snapshot = afterSnap,
+                        usageAccessGranted = true,
+                        lastCleanupResult = CleanupResult(
+                            before = beforeSnap,
+                            after = afterSnap,
+                            availableBeforeMb = 3100L,
+                            availableAfterMb = 3100L,
+                            freedMb = 0L,
+                            killedCount = 0,
+                            durationMs = 2600L,
+                            mode = CleanupMode.NORMAL,
+                            requestedAggressiveness = CleanupAggressiveness.BALANCED,
+                            effectiveAggressiveness = CleanupAggressiveness.BALANCED,
+                            trigger = CleanupTrigger.MANUAL,
+                            verdict = "Android limits background kills without Shizuku.",
+                            androidBackgroundKillRestricted = true,
+                        ),
+                        recentAppUsages = listOf(
+                            RecentAppUsageUiItem(
+                                packageName = "com.example.video",
+                                appName = "StreamApp",
+                                lastUsedAtMs = System.currentTimeMillis() - 60_000L,
+                                totalTimeInForegroundMs = 1_800_000L,
+                                isRecentlyActive = true,
+                                isProtected = false,
+                            ),
+                        ),
+                    ),
+                    isRouteActive = true,
+                    onSetScreenVisible = {},
+                    onBackClick = {},
+                    onCleanNowClick = {},
+                    onSelectAggressiveness = {},
+                    onOpenKeepRunning = {},
+                    onOpenUsageAccessSettings = {},
+                    onOpenAppSettings = { openedAppPkg = it },
+                    onToggleKeepApp = { pkg, keep -> toggledPkg = pkg to keep },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("0 apps closed · Restricted").assertIsDisplayed()
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("StreamApp"))
+        composeRule.onNodeWithText("Recent app activity").assertIsDisplayed()
+        composeRule.onNodeWithText("StreamApp").assertIsDisplayed()
+        composeRule.onNodeWithText("App info").performClick()
+        assertEquals("com.example.video", openedAppPkg)
+        composeRule.onNodeWithContentDescription("Keep StreamApp running").performClick()
+        assertEquals("com.example.video" to true, toggledPkg)
     }
 }

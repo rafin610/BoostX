@@ -1,9 +1,12 @@
 package com.boostx.app.domain.usecase
 
+import com.boostx.app.domain.analytics.AnalyticsTracker
+import com.boostx.app.domain.analytics.NoOpAnalyticsTracker
 import com.boostx.app.domain.model.CleanableAppCandidate
 import com.boostx.app.domain.model.CleanupAggressiveness
 import com.boostx.app.domain.model.CleanupMode
 import com.boostx.app.domain.model.CleanupOutcome
+import com.boostx.app.domain.model.CleanupResult
 import com.boostx.app.domain.model.CleanupRun
 import com.boostx.app.domain.model.CleanupTrigger
 import com.boostx.app.domain.model.KeepApp
@@ -438,10 +441,125 @@ class MemoryCleanerTest {
         assertEquals(listOf("com.example.heavy"), shizuku.forceStoppedPackages)
     }
 
+    @Test
+    fun clean_reportsAndroid14PlatformRestrictionHonestlyWithoutKillingOrFakeCount() = runTest {
+        val memoryRepo = FakeMemoryRepository(
+            snapshotSequence = listOf(2200L, 2200L, 2200L, 2200L, 2200L, 2200L),
+        )
+        val gateway = FakeMemoryCleanupGateway(
+            apps = listOf(
+                app("com.example.social"),
+                app("com.example.shop"),
+            ),
+            backgroundKillRestricted = true,
+        )
+        val cleaner = createCleaner(memoryRepo = memoryRepo, gateway = gateway)
+
+        val outcome = cleaner(aggressiveness = CleanupAggressiveness.STRONG) as CleanupOutcome.Completed
+        val result = outcome.result
+
+        assertTrue(gateway.killedPackages.isEmpty())
+        assertEquals(0, result.killedCount)
+        assertTrue(result.androidBackgroundKillRestricted)
+        assertEquals(CleanupMode.NORMAL, result.mode)
+        assertTrue(result.hint?.contains("Android 14+", ignoreCase = true) == true)
+        assertTrue(result.verdict.contains("Android", ignoreCase = true))
+    }
+
+    @Test
+    fun clean_withShizukuPrefiltersNonRunningCandidatesUsingDumpsysEntries() = runTest {
+        val memoryRepo = FakeMemoryRepository(
+            snapshotSequence = listOf(2000L, 2000L, 2000L, 2400L, 2400L, 2400L),
+        )
+        val gateway = FakeMemoryCleanupGateway(
+            apps = listOf(
+                app("com.example.running"),
+                app("com.example.notrunning"),
+            ),
+        )
+        val shizuku = FakeShizukuGateway(
+            readyAndEnabled = true,
+            processEntries = listOf(
+                ShizukuProcessMemoryInfo(processName = "com.example.running:service", memoryKb = 150_000L),
+            ),
+        )
+        val cleaner = createCleaner(
+            memoryRepo = memoryRepo,
+            gateway = gateway,
+            shizukuGateway = shizuku,
+        )
+
+        val outcome = cleaner(aggressiveness = CleanupAggressiveness.STRONG) as CleanupOutcome.Completed
+
+        assertEquals(CleanupMode.SHIZUKU, outcome.result.mode)
+        assertEquals(listOf("com.example.running"), shizuku.forceStoppedPackages)
+        assertEquals(1, outcome.result.killedCount)
+    }
+
+    @Test
+    fun clean_logsStartedCompletedAndFailedEventsToAnalyticsTracker() = runTest {
+        val events = mutableListOf<String>()
+        val recordingTracker = object : AnalyticsTracker by NoOpAnalyticsTracker {
+            override fun logCleanupStarted(
+                trigger: CleanupTrigger,
+                aggressiveness: CleanupAggressiveness,
+                mode: CleanupMode,
+            ) {
+                events += "started:${trigger.name}:${mode.name}"
+            }
+
+            override fun logCleanupCompleted(result: CleanupResult) {
+                events += "completed:${result.killedCount}:${result.androidBackgroundKillRestricted}"
+            }
+
+            override fun logCleanupFailed(
+                trigger: CleanupTrigger,
+                aggressiveness: CleanupAggressiveness,
+                mode: CleanupMode,
+                reason: String,
+            ) {
+                events += "failed:$reason"
+            }
+        }
+
+        val successCleaner = createCleaner(
+            gateway = FakeMemoryCleanupGateway(apps = listOf(app("com.example.bg"))),
+            analyticsTracker = recordingTracker,
+        )
+        successCleaner(CleanupAggressiveness.STRONG)
+        assertEquals(listOf("started:MANUAL:NORMAL", "completed:1:false"), events)
+
+        events.clear()
+        val failingGateway = object : MemoryCleanupGateway {
+            override suspend fun getLaunchableApps(): List<CleanableAppCandidate> =
+                error("boom")
+            override suspend fun getBuiltInProtectedPackages(): Set<String> = emptySet()
+            override suspend fun getForegroundPackage(nowWallMs: Long): String? = null
+            override suspend fun getUsageTimestamps(nowWallMs: Long): UsageTimestampsResult =
+                UsageTimestampsResult(false, emptyMap())
+            override suspend fun killBackgroundPackage(packageName: String): Boolean = false
+        }
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val failingCleaner = MemoryCleaner(
+            memoryRepository = FakeMemoryRepository(),
+            cleanupGateway = failingGateway,
+            shizukuGateway = NoOpShizukuMemoryGateway,
+            timeProvider = object : TimeProvider {
+                override fun nowWallMs(): Long = 10_000_000_000L
+                override fun elapsedRealtimeMs(): Long = 0L
+            },
+            workerDispatcher = dispatcher,
+            analyticsTracker = recordingTracker,
+        )
+        runCatching { failingCleaner(CleanupAggressiveness.BALANCED) }
+        assertEquals(listOf("started:MANUAL:NORMAL", "failed:IllegalStateException"), events)
+    }
+
     private fun TestScope.createCleaner(
         memoryRepo: FakeMemoryRepository = FakeMemoryRepository(),
         gateway: FakeMemoryCleanupGateway = FakeMemoryCleanupGateway(),
         shizukuGateway: ShizukuMemoryGateway = NoOpShizukuMemoryGateway,
+        analyticsTracker: AnalyticsTracker = NoOpAnalyticsTracker,
     ): MemoryCleaner {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val timeProvider = object : TimeProvider {
@@ -454,6 +572,7 @@ class MemoryCleanerTest {
             shizukuGateway = shizukuGateway,
             timeProvider = timeProvider,
             workerDispatcher = dispatcher,
+            analyticsTracker = analyticsTracker,
         )
     }
 
@@ -476,12 +595,14 @@ class MemoryCleanerTest {
         private val foregroundPackage: String? = null,
         private val usageAccessGranted: Boolean = true,
         private val lastUsedByPackageMs: Map<String, Long> = emptyMap(),
+        private val backgroundKillRestricted: Boolean = false,
     ) : MemoryCleanupGateway {
         val killedPackages = mutableListOf<String>()
 
         override suspend fun getLaunchableApps(): List<CleanableAppCandidate> = apps
         override suspend fun getBuiltInProtectedPackages(): Set<String> = builtInProtected
         override suspend fun getForegroundPackage(nowWallMs: Long): String? = foregroundPackage
+        override fun isBackgroundKillRestrictedByPlatform(): Boolean = backgroundKillRestricted
         override suspend fun getUsageTimestamps(nowWallMs: Long): UsageTimestampsResult =
             UsageTimestampsResult(
                 usageAccessGranted = usageAccessGranted,

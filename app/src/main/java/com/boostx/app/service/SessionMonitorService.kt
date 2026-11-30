@@ -10,6 +10,7 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.ServiceCompat
 import com.boostx.app.data.source.AppIconSource
+import com.boostx.app.domain.analytics.AnalyticsTracker
 import com.boostx.app.domain.model.ActiveSessionState
 import com.boostx.app.domain.model.CleanupOutcome
 import com.boostx.app.domain.model.CleanupTrigger
@@ -82,6 +83,9 @@ class SessionMonitorService : Service() {
     @Inject
     lateinit var memoryCleaner: MemoryCleaner
 
+    @Inject
+    lateinit var analyticsTracker: AnalyticsTracker
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var monitorJob: Job? = null
     private var liveNetworkJob: Job? = null
@@ -112,7 +116,12 @@ class SessionMonitorService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP_SESSION -> {
-                endSession(postSummary = true)
+                endSession(postSummary = true, stopReason = "user_stop")
+                return START_NOT_STICKY
+            }
+
+            ACTION_CANCEL_SESSION -> {
+                cancelSession()
                 return START_NOT_STICKY
             }
 
@@ -237,6 +246,11 @@ class SessionMonitorService : Service() {
                     usageAccessAvailable = usageAccessAvailable,
                 ),
             )
+            analyticsTracker.logSessionStarted(
+                profileType = if (profile.isDefault) "default" else "custom",
+                usageAccessAvailable = usageAccessAvailable,
+                floatingStatsEnabled = profile.floatingStats,
+            )
             activeSessionHolder.updateTelemetry {
                 it.copy(memory = initialMemory, battery = initialBattery)
             }
@@ -244,10 +258,8 @@ class SessionMonitorService : Service() {
             launch {
                 telemetryRepository.observeBattery().collect { battery ->
                     currentBatteryPercent = battery.percent
-                    recordTemperatureSample(battery.temperatureC)
                     activeSessionHolder.updateTelemetry { it.copy(battery = battery) }
                     evaluateBatteryAlert(battery.percent, battery.isCharging)
-                    evaluateThermalAlert(battery.temperatureC, latestThermalLevel)
                 }
             }
 
@@ -332,7 +344,7 @@ class SessionMonitorService : Service() {
                 } else if (seenGameInForeground || nowMs - sessionStartedAtMs > FORCE_DETECT_MS) {
                     consecutiveNonGamePolls++
                     if (consecutiveNonGamePolls >= EXIT_CONFIRM_POLLS) {
-                        endSession(postSummary = true)
+                        endSession(postSummary = true, stopReason = "auto_exit")
                         return
                     }
                 }
@@ -422,11 +434,15 @@ class SessionMonitorService : Service() {
             val statusText = when (outcome) {
                 is CleanupOutcome.Completed -> {
                     val result = outcome.result
-                    activeSessionHolder.updateTelemetry { it.copy(memory = result.after) }
                     if (result.freedMb > 0L) {
-                        "Freed ${FormatUtils.formatMemoryAmountMb(result.freedMb)}"
-                    } else {
-                        "Already lean · ${result.freedMb} MB"
+                        memoryFreedMb += result.freedMb
+                        activeSessionHolder.updateSession { it.copy(memoryFreedMb = memoryFreedMb) }
+                    }
+                    activeSessionHolder.updateTelemetry { it.copy(memory = result.after) }
+                    when {
+                        result.freedMb > 0L -> "Freed ${FormatUtils.formatMemoryAmountMb(result.freedMb)}"
+                        result.androidBackgroundKillRestricted -> "Restricted on Android 14+"
+                        else -> "Already lean · ${result.freedMb} MB"
                     }
                 }
                 is CleanupOutcome.Cooldown -> outcome.message
@@ -449,7 +465,33 @@ class SessionMonitorService : Service() {
         }
     }
 
-    private fun endSession(postSummary: Boolean) {
+    private fun cancelSession() {
+        if (!isEnding.compareAndSet(false, true)) return
+        monitorJob?.cancel()
+        liveNetworkJob?.cancel()
+        liveNetworkJob = null
+        overlayCleanJob?.cancel()
+        overlayCleanJob = null
+        synchronized(samplesLock) {
+            sessionMemorySamples.clear()
+        }
+        releaseKeepScreenOnWakeLock()
+        floatingOverlayController.hide()
+        activeSessionHolder.reset()
+
+        serviceScope.launch(NonCancellable + Dispatchers.IO) {
+            runCatching { restoreSystemSettingsUseCase() }
+            withContext(Dispatchers.Main.immediate) {
+                ServiceCompat.stopForeground(
+                    this@SessionMonitorService,
+                    ServiceCompat.STOP_FOREGROUND_REMOVE,
+                )
+                stopSelf()
+            }
+        }
+    }
+
+    private fun endSession(postSummary: Boolean, stopReason: String = "stopped") {
         if (!isEnding.compareAndSet(false, true)) return
         monitorJob?.cancel()
         liveNetworkJob?.cancel()
@@ -480,6 +522,17 @@ class SessionMonitorService : Service() {
         floatingOverlayController.hide()
         activeSessionHolder.reset()
 
+        val durationMs = (endedAt - startedAt).coerceAtLeast(0L)
+        if (packageName.isNotBlank() && startedAt > 0L) {
+            analyticsTracker.logSessionStopped(
+                durationSec = durationMs / 1_000L,
+                batteryDropPercent = batteryDrop,
+                memoryFreedMb = freedMb,
+                peakTempC = peak,
+                stopReason = stopReason,
+            )
+        }
+
         serviceScope.launch(NonCancellable + Dispatchers.IO) {
             if (packageName.isNotBlank() && startedAt > 0L) {
                 runCatching {
@@ -506,7 +559,7 @@ class SessionMonitorService : Service() {
             if (postSummary && gameName.isNotBlank()) {
                 notificationHelper.postSessionSummary(
                     gameName = gameName,
-                    durationMs = (endedAt - startedAt).coerceAtLeast(0L),
+                    durationMs = durationMs,
                     peakTempC = peak,
                 )
             }
@@ -599,6 +652,7 @@ class SessionMonitorService : Service() {
     companion object {
         const val ACTION_START_SESSION = "com.boostx.app.action.START_SESSION"
         const val ACTION_STOP_SESSION = "com.boostx.app.action.STOP_SESSION"
+        const val ACTION_CANCEL_SESSION = "com.boostx.app.action.CANCEL_SESSION"
         const val ACTION_CLEAN_MEMORY_NOW = "com.boostx.app.action.CLEAN_MEMORY_NOW"
 
         private const val EXTRA_PACKAGE_NAME = "extra_package_name"
@@ -631,6 +685,11 @@ class SessionMonitorService : Service() {
         fun stopIntent(context: Context): Intent =
             Intent(context, SessionMonitorService::class.java).apply {
                 action = ACTION_STOP_SESSION
+            }
+
+        fun cancelIntent(context: Context): Intent =
+            Intent(context, SessionMonitorService::class.java).apply {
+                action = ACTION_CANCEL_SESSION
             }
 
         fun cleanNowIntent(context: Context): Intent =
